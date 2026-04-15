@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparateur Nutritionnel — Fonseca Online Coaching</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --dark: #111111;
+    --card: #181818;
+    --gold: #F5C800;
+    --gold-light: #FFD93D;
+    --gold-dim: #a88900;
+    --white: #F5F0E8;
+    --grey: #aaa;
+    --grey-dim: #555;
+    --danger: #e05252;
+    --success: #52c27a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--dark);
+    border-bottom: 2px solid var(--gold);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-area { display: flex; align-items: center; gap: 14px; }
+
+  .tagline {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    display: none;
+  }
+  @media(min-width:600px){ .tagline { display: block; } }
+
+  /* ── HERO BAND ── */
+  .hero-band {
+    background: linear-gradient(135deg, #0f0f0f 0%, #1a1400 50%, #0f0f0f 100%);
+    border-bottom: 1px solid #2a2000;
+    padding: 36px 32px 28px;
+    text-align: center;
+  }
+  .hero-band h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 6vw, 3.6rem);
+    letter-spacing: 6px;
+    color: var(--white);
+    line-height: 1;
+  }
+  .hero-band h1 span { color: var(--gold); }
+  .hero-band p {
+    margin-top: 10px;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    color: var(--grey);
+    text-transform: uppercase;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  /* ── SEARCH PANELS ── */
+  .search-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  @media(max-width: 640px){ .search-section { grid-template-columns: 1fr; } }
+
+  .food-panel {
+    background: var(--card);
+    border: 1px solid #2a2a2a;
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .food-panel:focus-within { border-color: var(--gold-dim); }
+
+  .panel-label {
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-label .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--black);
+    opacity: .4;
+  }
+
+  .panel-inner { padding: 16px; }
+
+  .search-input-wrap { position: relative; }
+  .search-input-wrap input {
+    width: 100%;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 3px;
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .search-input-wrap input:focus { border-color: var(--gold); }
+  .search-input-wrap input::placeholder { color: var(--grey-dim); }
+  .search-icon {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--grey-dim);
+    pointer-events: none;
+    font-size: 14px;
+  }
+
+  .dropdown {
+    background: #1c1c1c;
+    border: 1px solid #333;
+    border-top: none;
+    border-radius: 0 0 3px 3px;
+    max-height: 200px;
+    overflow-y: auto;
+    display: none;
+    position: relative;
+    z-index: 10;
+  }
+  .dropdown.open { display: block; }
+  .dropdown-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--white);
+    border-bottom: 1px solid #222;
+    transition: background .15s;
+  }
+  .dropdown-item:hover, .dropdown-item.active { background: #2a2000; color: var(--gold-light); }
+  .dropdown-item small { color: var(--grey-dim); font-size: 12px; margin-left: 8px; }
+
+  /* quantity input */
+  .qty-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .qty-row label {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--grey);
+    white-space: nowrap;
+  }
+  .qty-row input[type=range] {
+    flex: 1;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+  .qty-display {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 3px;
+    padding: 5px 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gold-light);
+    width: 72px;
+    text-align: center;
+  }
+  .qty-display input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--gold-light);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    font-family: 'Barlow', sans-serif;
+  }
+
+  /* selected food pill */
+  .selected-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1e1a00;
+    border: 1px solid var(--gold-dim);
+    border-radius: 3px;
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .selected-pill .pill-name { color: var(--gold-light); }
+  .selected-pill .pill-kcal { color: var(--grey); font-size: 12px; }
+  .clear-btn {
+    background: none;
+    border: none;
+    color: var(--grey-dim);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 2px;
+    transition: color .15s;
+  }
+  .clear-btn:hover { color: var(--danger); }
+
+  /* ── COMPARE BUTTON ── */
+  .compare-wrap {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .compare-btn {
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 4px;
+    padding: 14px 52px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background .2s, transform .1s;
+  }
+  .compare-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .compare-btn:active { transform: translateY(0); }
+  .compare-btn:disabled { background: #333; color: #666; cursor: not-allowed; transform: none; }
+
+  /* ── RESULTS ── */
+  #results { display: none; }
+
+  .results-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .results-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 4px;
+    color: var(--white);
+  }
+  .results-title span { color: var(--gold); }
+
+  /* equivalent banner */
+  .equiv-banner {
+    background: linear-gradient(135deg, #1a1400, #221a00);
+    border: 1px solid var(--gold-dim);
+    border-left: 4px solid var(--gold);
+    border-radius: 3px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .equiv-icon { font-size: 28px; flex-shrink: 0; }
+  .equiv-text { font-size: 16px; line-height: 1.5; }
+  .equiv-text strong { color: var(--gold-light); font-weight: 700; font-size: 18px; }
+  .equiv-tag {
+    margin-left: auto;
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* macro comparison grid */
+  .macro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media(max-width:640px){ .macro-grid { grid-template-columns: 1fr; } }
+
+  .macro-card {
+    background: var(--card);
+    border: 1px solid #2a2a2a;
+    border-radius: 4px;
+    padding: 18px 20px;
+  }
+  .macro-card .food-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 17px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .macro-card .food-qty {
+    font-size: 12px;
+    color: var(--grey);
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+
+  .stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .stat-label {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--grey);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-label .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .stat-value {
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--white);
+  }
+  .stat-bar-wrap {
+    height: 5px;
+    background: #222;
+    border-radius: 3px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .stat-bar { height: 100%; border-radius: 3px; transition: width .6s ease; }
+
+  /* chart section */
+  .chart-section {
+    background: var(--card);
+    border: 1px solid #2a2a2a;
+    border-radius: 4px;
+    padding: 22px 20px;
+    margin-bottom: 24px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: var(--grey);
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+  .section-title span { color: var(--gold); }
+
+  .chart-bars { display: flex; flex-direction: column; gap: 14px; }
+
+  .bar-row { display: flex; align-items: center; gap: 12px; }
+  .bar-name {
+    width: 90px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--grey);
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .bar-track {
+    flex: 1;
+    height: 28px;
+    background: #1a1a1a;
+    border-radius: 2px;
+    position: relative;
+    overflow: visible;
+    display: flex;
+    gap: 2px;
+    align-items: stretch;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width .7s cubic-bezier(.23,1,.32,1);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(0,0,0,.7);
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .bar-fill.a { background: var(--gold); }
+  .bar-fill.b { background: #4a9eff; }
+
+  /* legend */
+  .legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--grey);
+  }
+  .legend-dot { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+
+  /* advice */
+  .advice-box {
+    background: #0e1a0e;
+    border: 1px solid #1e4a1e;
+    border-left: 4px solid var(--success);
+    border-radius: 3px;
+    padding: 14px 18px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #aaddaa;
+  }
+  .advice-box strong { color: var(--success); }
+
+  /* ── MODE SELECTOR ── */
+  .mode-selector {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 4px;
+    padding: 5px;
+    margin-bottom: 24px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .mode-label-text {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--grey-dim);
+    padding: 0 14px 0 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .mode-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--grey);
+    font-family: 'Barlow', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background .2s, color .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .mode-btn .mode-icon { font-size: 16px; }
+  .mode-btn.active-prot {
+    background: var(--gold);
+    color: var(--black);
+  }
+  .mode-btn.active-kcal {
+    background: #4a9eff;
+    color: var(--black);
+  }
+  .mode-btn:not(.active-prot):not(.active-kcal):hover {
+    background: #222;
+    color: var(--white);
+  }
+  .mode-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--grey-dim);
+    margin-top: -16px;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+  }
+  .mode-hint span { color: var(--grey); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #111; }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+  /* footer */
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--grey-dim);
+    text-transform: uppercase;
+    border-top: 1px solid #1a1a1a;
+  }
+  footer span { color: var(--gold-dim); }
+
+  /* anim */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .anim { animation: fadeUp .4s ease both; }
+  .anim-1 { animation-delay: .05s; }
+  .anim-2 { animation-delay: .12s; }
+  .anim-3 { animation-delay: .2s; }
+  .anim-4 { animation-delay: .28s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <img src="data:image/png;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADJ7X2/rW59asaNt/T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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAflM8xE+t+gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9dd2KapgH5iVd/Hon1Rw9r4dOucVTbmfP4w+5IAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABismuar9cxPhzwyGTc8lZmr0+aPjYpMD9pmaaoqieJjzMpj3YvW+9Hn9MepinnZuVWq+9TPxx60jLj1WL1F6nmmeJ9Mep7VQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfkzERzPhEFUxTEzVMREelj8vJm58Cjwo/rSPHLveVueH2MeZ6ASAAP2mZpmJpmYmPS+uzm1R4XKefbHnAH00ZFmvzVxHsnweyJifNMSCB+gIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHhVdt0/ZV0x870Xc2iPCiJqn8kAkfHevXLs81z4er0PWCQAB//Z" alt="Fonseca Online Coaching" style="height:52px; width:auto;" />
+  </div>
+  <div class="tagline">Mange bien. Bouge mieux. Transforme-toi.</div>
+</header>
+
+<div class="hero-band">
+  <h1>COMPARATEUR <span>NUTRITIONNEL</span></h1>
+  <p>Équivalences &amp; macros — 617 aliments</p>
+</div>
+
+<main>
+
+  <div class="search-section">
+    <!-- ALIMENT A -->
+    <div class="food-panel" id="panelA">
+      <div class="panel-label">
+        <div class="dot"></div>
+        Aliment de référence
+      </div>
+      <div class="panel-inner">
+        <div class="search-input-wrap">
+          <input type="text" id="searchA" placeholder="Ex: steak haché 5%..." autocomplete="off" />
+          <span class="search-icon">🔍</span>
+        </div>
+        <div class="dropdown" id="dropA"></div>
+        <div id="pillA"></div>
+        <div class="qty-row" id="qtyRowA" style="display:none">
+          <label>Qté (g)</label>
+          <input type="range" id="rangeA" min="10" max="600" step="5" value="150" />
+          <div class="qty-display"><input type="number" id="qtyA" value="150" min="10" max="999" /></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALIMENT B -->
+    <div class="food-panel" id="panelB">
+      <div class="panel-label" style="background:#1a3a6a; color:#8ec8ff;">
+        <div class="dot" style="background:#8ec8ff;"></div>
+        Aliment à comparer
+      </div>
+      <div class="panel-inner">
+        <div class="search-input-wrap">
+          <input type="text" id="searchB" placeholder="Ex: saumon, blanc de poulet..." autocomplete="off" />
+          <span class="search-icon">🔍</span>
+        </div>
+        <div class="dropdown" id="dropB"></div>
+        <div id="pillB"></div>
+        <div class="qty-row" id="qtyRowB" style="display:none">
+          <label>Qté (g)</label>
+          <input type="range" id="rangeB" min="10" max="600" step="5" value="150" />
+          <div class="qty-display"><input type="number" id="qtyB" value="150" min="10" max="999" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODE SELECTOR -->
+  <div class="mode-selector">
+    <div class="mode-label-text">Équivalence</div>
+    <button class="mode-btn active-prot" id="modeProtBtn" onclick="setMode('proteins')">
+      <span class="mode-icon">💪</span> Protéines
+    </button>
+    <button class="mode-btn" id="modeKcalBtn" onclick="setMode('kcal')">
+      <span class="mode-icon">🔥</span> Calories
+    </button>
+  </div>
+  <div class="mode-hint" id="modeHint">
+    <span>Trouve la quantité de l'aliment B pour avoir les mêmes protéines que l'aliment A.</span>
+  </div>
+
+  <div class="compare-wrap">
+    <button class="compare-btn" id="compareBtn" disabled>COMPARER</button>
+  </div>
+
+  <div id="results"></div>
+
+</main>
+
+<footer>
+  <span>Fonseca Online Coaching</span> — Base de données nutritionnelle interne — Usage réservé aux coachés
+</footer>
+
+<script>
+const FOODS = [{"name":"Concentré de tomate","proteins":4.32,"carbs":18.9,"fats":0.47,"kcal":82,"fibers":4.1},{"name":"Mayonnaise (sans matières grasses)","proteins":0.2,"carbs":15.8,"fats":0.0,"kcal":64,"fibers":0.0},{"name":"Mayonnaise (allégée)","proteins":0.37,"carbs":9.23,"fats":22.2,"kcal":238,"fibers":0.0},{"name":"Moutarde","proteins":3.7,"carbs":5.8,"fats":3.3,"kcal":60,"fibers":4.0},{"name":"Sauce tomate","proteins":1.2,"carbs":5.31,"fats":0.3,"kcal":24,"fibers":1.5},{"name":"Mayonnaise","proteins":0.96,"carbs":0.57,"fats":74.8,"kcal":680,"fibers":0.0},{"name":"Confiture d'abricot","proteins":0.5,"carbs":59.7,"fats":0.3,"kcal":247,"fibers":1.1},{"name":"Confiture de myrtille","proteins":0.5,"carbs":58.9,"fats":0.4,"kcal":246,"fibers":2.1},{"name":"Confiture de cerise","proteins":0.38,"carbs":60.9,"fats":0.16,"kcal":246,"fibers":0.55},{"name":"Confiture de prune","proteins":0.27,"carbs":59.3,"fats":0.0,"kcal":239,"fibers":0.87},{"name":"Confitude de framboise","proteins":0.47,"carbs":61.0,"fats":0.21,"kcal":248,"fibers":0.95},{"name":"Confiture de fraise","proteins":0.5,"carbs":60.5,"fats":0.5,"kcal":251,"fibers":0.7},{"name":"Marmelade","proteins":0.5,"carbs":59.3,"fats":0.4,"kcal":246,"fibers":0.13},{"name":"Farine de pomme de terre","proteins":6.9,"carbs":83.1,"fats":0.34,"kcal":357,"fibers":5.9},{"name":"Miel","proteins":0.3,"carbs":82.4,"fats":0.0,"kcal":304,"fibers":0.2},{"name":"Riz basmati (cru + non-enrichi)","proteins":7.5,"carbs":81.0,"fats":1.0,"kcal":374,"fibers":1.8},{"name":"Farine de riz (blanc)","proteins":5.95,"carbs":80.1,"fats":1.42,"kcal":366,"fibers":2.4},{"name":"Banane séchée","proteins":3.89,"carbs":78.4,"fats":1.81,"kcal":345,"fibers":9.9},{"name":"Orge (cru)","proteins":9.9,"carbs":77.7,"fats":1.2,"kcal":352,"fibers":15.6},{"name":"Couscous (cru)","proteins":12.8,"carbs":77.4,"fats":0.6,"kcal":376,"fibers":5.0},{"name":"Farine de pâte (non blanchie)","proteins":8.75,"carbs":77.2,"fats":2.0,"kcal":367,"fibers":0.0},{"name":"Baies de Goji (sèches)","proteins":14.3,"carbs":77.1,"fats":0.39,"kcal":349,"fibers":13.0},{"name":"Farine de seigle (légère)","proteins":9.82,"carbs":76.7,"fats":1.33,"kcal":357,"fibers":8.0},{"name":"Farine de sorgho","proteins":8.43,"carbs":76.6,"fats":3.34,"kcal":359,"fibers":6.6},{"name":"Farine de riz (brun)","proteins":7.23,"carbs":76.5,"fats":2.78,"kcal":363,"fibers":4.6},{"name":"Farine de blé blanche","proteins":10.3,"carbs":76.3,"fats":1.0,"kcal":364,"fibers":2.7},{"name":"Riz brun (cru)","proteins":7.5,"carbs":76.2,"fats":2.7,"kcal":362,"fibers":3.4},{"name":"Seigle","proteins":10.3,"carbs":76.0,"fats":1.6,"kcal":338,"fibers":15.1},{"name":"Boulgour (cru)","proteins":12.3,"carbs":75.9,"fats":1.3,"kcal":342,"fibers":12.5},{"name":"Farine de seigle (médium)","proteins":10.9,"carbs":75.4,"fats":1.52,"kcal":349,"fibers":11.8},{"name":"Riz sauvage (cru)","proteins":14.7,"carbs":75.0,"fats":1.1,"kcal":357,"fibers":6.2},{"name":"Muesli","proteins":8.6,"carbs":74.9,"fats":5.4,"kcal":355,"fibers":7.7},{"name":"Pâtes (cru)","proteins":13.0,"carbs":74.7,"fats":1.5,"kcal":371,"fibers":3.2},{"name":"Nouilles (cru)","proteins":14.4,"carbs":74.6,"fats":0.7,"kcal":336,"fibers":0.0},{"name":"Raisins secs","proteins":3.0,"carbs":73.2,"fats":0.9,"kcal":321,"fibers":4.2},{"name":"Millet (cru)","proteins":11.0,"carbs":72.8,"fats":4.22,"kcal":378,"fibers":8.5},{"name":"Sorgho (graine cru)","proteins":10.6,"carbs":72.1,"fats":3.5,"kcal":329,"fibers":6.7},{"name":"Pain d'épices","proteins":2.94,"carbs":71.5,"fats":1.1,"kcal":307,"fibers":3.0},{"name":"Farine de blé complet","proteins":15.1,"carbs":71.2,"fats":2.73,"kcal":370,"fibers":10.6},{"name":"Farine de sarrasin","proteins":12.6,"carbs":70.6,"fats":3.1,"kcal":335,"fibers":10.0},{"name":"Épeautre (cru)","proteins":14.6,"carbs":70.2,"fats":2.4,"kcal":338,"fibers":10.7},{"name":"Pain au maïs","proteins":7.0,"carbs":69.5,"fats":12.2,"kcal":418,"fibers":6.5},{"name":"Farine de seigle (noire)","proteins":15.9,"carbs":68.6,"fats":2.2,"kcal":325,"fibers":23.8},{"name":"Flocons d'avoine (cru)","proteins":13.2,"carbs":68.0,"fats":6.5,"kcal":379,"fibers":10.1},{"name":"Sirop d'érable","proteins":0.04,"carbs":67.0,"fats":0.0,"kcal":260,"fibers":0.0},{"name":"Son d'avoine","proteins":17.3,"carbs":66.2,"fats":7.0,"kcal":246,"fibers":15.4},{"name":"Farine d'avoine","proteins":14.7,"carbs":65.7,"fats":9.0,"kcal":404,"fibers":6.5},{"name":"Datte (séchées)","proteins":1.81,"carbs":64.7,"fats":0.25,"kcal":268,"fibers":7.3},{"name":"Quinoa (cru)","proteins":14.1,"carbs":64.2,"fats":6.0,"kcal":368,"fibers":7.0},{"name":"Haricot de Lima","proteins":21.5,"carbs":63.4,"fats":0.7,"kcal":338,"fibers":19.0},{"name":"Lentilles brunes (cru)","proteins":24.6,"carbs":63.4,"fats":1.1,"kcal":352,"fibers":10.7},{"name":"Lentilles corail (cru)","proteins":23.9,"carbs":63.1,"fats":2.2,"kcal":358,"fibers":10.8},{"name":"Pois chiches (cru)","proteins":20.5,"carbs":63.0,"fats":6.0,"kcal":378,"fibers":12.2},{"name":"Pois cassé (cru)","proteins":23.1,"carbs":61.6,"fats":4.0,"kcal":364,"fibers":22.2},{"name":"Haricots rouges (cru)","proteins":22.5,"carbs":61.3,"fats":1.0,"kcal":337,"fibers":15.2},{"name":"Chocolat noir (45-59% cacao)","proteins":4.88,"carbs":61.2,"fats":31.3,"kcal":546,"fibers":7.0},{"name":"Haricots blancs","proteins":22.3,"carbs":60.8,"fats":2.0,"kcal":337,"fibers":15.3},{"name":"Cacao en poudre","proteins":20.0,"carbs":60.0,"fats":10.0,"kcal":410,"fibers":20.0},{"name":"Lentilles noires","proteins":26.0,"carbs":60.0,"fats":2.0,"kcal":360,"fibers":18.0},{"name":"Chocolat au lait","proteins":7.65,"carbs":59.4,"fats":29.7,"kcal":535,"fibers":3.4},{"name":"Chocolat blanc","proteins":5.87,"carbs":59.2,"fats":32.1,"kcal":539,"fibers":0.2},{"name":"Abricot sec","proteins":2.88,"carbs":59.1,"fats":0.5,"kcal":239,"fibers":8.3},{"name":"Fèves","proteins":26.1,"carbs":58.3,"fats":1.5,"kcal":341,"fibers":25.0},{"name":"Pain blanc, en baguette","proteins":9.06,"carbs":58.3,"fats":1.0,"kcal":287,"fibers":2.7},{"name":"Farine de pois chiche","proteins":22.4,"carbs":57.8,"fats":7.0,"kcal":387,"fibers":10.8},{"name":"Pain pita complet","proteins":9.8,"carbs":55.9,"fats":2.0,"kcal":262,"fibers":6.1},{"name":"Pain pita blanc","proteins":9.1,"carbs":55.7,"fats":1.2,"kcal":275,"fibers":2.2},{"name":"Chocolat au lait avec des amandes","proteins":9.0,"carbs":53.4,"fats":34.4,"kcal":526,"fibers":6.2},{"name":"Haricots noirs (cru)","proteins":21.6,"carbs":52.4,"fats":1.4,"kcal":341,"fibers":15.5},{"name":"Chocolat noir (60-69% cacao)","proteins":6.12,"carbs":52.4,"fats":38.3,"kcal":579,"fibers":8.0},{"name":"Germes de blé","proteins":23.2,"carbs":51.8,"fats":9.72,"kcal":360,"fibers":13.2},{"name":"Pain de seigle","proteins":9.06,"carbs":51.5,"fats":1.0,"kcal":260,"fibers":4.5},{"name":"Pain blanc sans gluten blanc, fait avec de la farine de riz brun","proteins":5.4,"carbs":51.2,"fats":8.0,"kcal":298,"fibers":5.5},{"name":"Châtaigne","proteins":4.2,"carbs":49.1,"fats":1.1,"kcal":224,"fibers":26.0},{"name":"Pain noir","proteins":8.7,"carbs":47.5,"fats":3.1,"kcal":250,"fibers":6.5},{"name":"Pain de campagne","proteins":8.75,"carbs":46.7,"fats":0.9,"kcal":240,"fibers":5.1},{"name":"Chocolat noir (70-85% cacao)","proteins":7.79,"carbs":45.9,"fats":42.6,"kcal":598,"fibers":10.9},{"name":"Pain blanc sans gluten, fait avec de la farine de riz","proteins":4.31,"carbs":45.8,"fats":5.24,"kcal":248,"fibers":4.3},{"name":"Pain d'orge","proteins":10.7,"carbs":45.5,"fats":4.53,"kcal":274,"fibers":4.0},{"name":"Lentilles vertes (cru)","proteins":25.1,"carbs":44.5,"fats":1.8,"kcal":333,"fibers":16.4},{"name":"Pain multigraines","proteins":13.4,"carbs":43.3,"fats":4.23,"kcal":265,"fibers":7.4},{"name":"Pain complet","proteins":12.3,"carbs":43.1,"fats":3.55,"kcal":254,"fibers":6.0},{"name":"Graines de chia","proteins":16.5,"carbs":42.1,"fats":30.7,"kcal":486,"fibers":34.4},{"name":"Flageolet (cru)","proteins":19.1,"carbs":42.1,"fats":2.6,"kcal":259,"fibers":23.4},{"name":"Pain au son","proteins":10.4,"carbs":39.8,"fats":4.4,"kcal":236,"fibers":4.5},{"name":"Manioc","proteins":1.36,"carbs":38.1,"fats":0.3,"kcal":160,"fibers":1.8},{"name":"Farine de soja (dégraissée)","proteins":51.1,"carbs":32.9,"fats":3.33,"kcal":366,"fibers":24.3},{"name":"Banane plantain (jaune, crue)","proteins":1.3,"carbs":31.9,"fats":0.35,"kcal":122,"fibers":1.7},{"name":"Pâtes (cuites)","proteins":5.8,"carbs":30.9,"fats":0.9,"kcal":158,"fibers":1.8},{"name":"Germe de soja","proteins":36.5,"carbs":30.2,"fats":19.9,"kcal":446,"fibers":9.3},{"name":"Noix de cajou","proteins":18.2,"carbs":30.2,"fats":43.8,"kcal":553,"fibers":3.3},{"name":"Chocolat noir (90% cacao)","proteins":13.3,"carbs":30.0,"fats":53.3,"kcal":667,"fibers":16.7},{"name":"Graine de lin","proteins":18.3,"carbs":28.9,"fats":42.0,"kcal":534,"fibers":27.3},{"name":"Igname","proteins":1.53,"carbs":27.9,"fats":0.17,"kcal":118,"fibers":4.1},{"name":"Farine de soja","proteins":38.6,"carbs":27.9,"fats":20.7,"kcal":452,"fibers":0.0},{"name":"Pistaches","proteins":20.2,"carbs":27.2,"fats":45.3,"kcal":560,"fibers":10.6},{"name":"Fruit à pain","proteins":1.07,"carbs":27.1,"fats":0.23,"kcal":103,"fibers":4.9},{"name":"Taro (racine)","proteins":1.5,"carbs":26.5,"fats":0.2,"kcal":112,"fibers":4.1},{"name":"Épeautre (cuit)","proteins":5.5,"carbs":26.4,"fats":0.85,"kcal":127,"fibers":3.9},{"name":"Anone","proteins":1.7,"carbs":25.2,"fats":0.6,"kcal":101,"fibers":2.4},{"name":"Graines de sésame","proteins":17.7,"carbs":23.4,"fats":50.0,"kcal":573,"fibers":11.8},{"name":"Fruit de la passion","proteins":2.2,"carbs":23.4,"fats":0.7,"kcal":97,"fibers":10.4},{"name":"Frites (surgelées)","proteins":2.5,"carbs":23.23,"fats":14.0,"kcal":224,"fibers":1.8},{"name":"Jacquier","proteins":1.72,"carbs":23.2,"fats":0.64,"kcal":95,"fibers":1.5},{"name":"Couscous (cuit)","proteins":3.8,"carbs":23.2,"fats":0.16,"kcal":112,"fibers":1.4},{"name":"Banane","proteins":1.1,"carbs":23.0,"fats":0.3,"kcal":89,"fibers":2.6},{"name":"Pois chiches (cuit en cannette)","proteins":7.0,"carbs":22.5,"fats":2.8,"kcal":139,"fibers":6.4},{"name":"Amande","proteins":21.2,"carbs":21.6,"fats":49.9,"kcal":579,"fibers":12.5},{"name":"Haricots rouges (cuits)","proteins":8.0,"carbs":21.5,"fats":1.0,"kcal":124,"fibers":5.5},{"name":"Quinoa (cuit)","proteins":4.4,"carbs":21.3,"fats":2.0,"kcal":120,"fibers":2.8},{"name":"Boudin blanc","proteins":10.0,"carbs":21.0,"fats":3.64,"kcal":243,"fibers":0.0},{"name":"Houmous","proteins":4.86,"carbs":20.1,"fats":8.6,"kcal":177,"fibers":4.0},{"name":"Patates douces","proteins":1.6,"carbs":20.1,"fats":0.05,"kcal":86,"fibers":3.0},{"name":"Graines de tournesol","proteins":20.8,"carbs":20.0,"fats":51.5,"kcal":584,"fibers":8.6},{"name":"Lentilles brunes (cuites)","proteins":9.0,"carbs":19.5,"fats":0.4,"kcal":114,"fibers":7.9},{"name":"Figue","proteins":0.75,"carbs":19.2,"fats":0.3,"kcal":74,"fibers":2.9},{"name":"Maïs","proteins":3.2,"carbs":19.0,"fats":1.3,"kcal":86,"fibers":2.0},{"name":"Grenade","proteins":1.7,"carbs":18.7,"fats":1.2,"kcal":83,"fibers":4.0},{"name":"Boulgour (cuit)","proteins":3.1,"carbs":18.6,"fats":0.25,"kcal":83,"fibers":4.5},{"name":"Kaki","proteins":0.58,"carbs":18.6,"fats":0.19,"kcal":70,"fibers":3.6},{"name":"Salsifis","proteins":3.3,"carbs":18.6,"fats":0.2,"kcal":82,"fibers":3.3},{"name":"Baie de sureau","proteins":0.66,"carbs":18.4,"fats":0.5,"kcal":73,"fibers":7.0},{"name":"Maïs (en conserve)","proteins":2.82,"carbs":18.4,"fats":1.68,"kcal":106,"fibers":3.1},{"name":"Raisins","proteins":0.7,"carbs":18.1,"fats":0.16,"kcal":69,"fibers":0.9},{"name":"Panais","proteins":1.2,"carbs":18.0,"fats":0.3,"kcal":75,"fibers":4.9},{"name":"Mirabelle","proteins":0.63,"carbs":18.0,"fats":0.5,"kcal":77,"fibers":2.2},{"name":"Topinambour","proteins":2.0,"carbs":17.4,"fats":0.01,"kcal":73,"fibers":1.6},{"name":"Échalote","proteins":2.5,"carbs":16.8,"fats":0.1,"kcal":72,"fibers":3.2},{"name":"Noisettes","proteins":15.0,"carbs":16.7,"fats":60.8,"kcal":628,"fibers":9.7},{"name":"Litchi","proteins":0.8,"carbs":16.5,"fats":0.44,"kcal":66,"fibers":1.3},{"name":"Cerises","proteins":1.1,"carbs":16.0,"fats":0.2,"kcal":63,"fibers":2.1},{"name":"Kumquat","proteins":1.88,"carbs":15.9,"fats":0.86,"kcal":71,"fibers":6.5},{"name":"Cacahuètes","proteins":26.2,"carbs":15.8,"fats":49.6,"kcal":570,"fibers":9.5},{"name":"Pomme de terre","proteins":2.2,"carbs":15.4,"fats":0.1,"kcal":75,"fibers":1.7},{"name":"Cassis","proteins":1.4,"carbs":15.4,"fats":0.4,"kcal":63,"fibers":0.8},{"name":"Noix de coco","proteins":3.3,"carbs":15.2,"fats":33.5,"kcal":354,"fibers":9.0},{"name":"Poire","proteins":0.36,"carbs":15.2,"fats":0.14,"kcal":57,"fibers":3.1},{"name":"Compote de pommes (sans sucres ajoutés)","proteins":0.5,"carbs":15.1,"fats":0.08,"kcal":65,"fibers":1.3},{"name":"Mangue","proteins":0.8,"carbs":15.0,"fats":0.4,"kcal":60,"fibers":1.6},{"name":"Jus de raisin","proteins":0.37,"carbs":14.77,"fats":0.13,"kcal":60,"fibers":0.2},{"name":"Myrtilles","proteins":0.7,"carbs":14.5,"fats":0.3,"kcal":57,"fibers":2.4},{"name":"Petits pois","proteins":5.4,"carbs":14.4,"fats":0.4,"kcal":81,"fibers":5.7},{"name":"Goyave","proteins":2.55,"carbs":14.3,"fats":0.95,"kcal":68,"fibers":5.4},{"name":"Poireau","proteins":1.5,"carbs":14.2,"fats":0.3,"kcal":61,"fibers":1.8},{"name":"Noix de Pécans","proteins":9.2,"carbs":14.0,"fats":72.0,"kcal":691,"fibers":9.6},{"name":"Parmesan","proteins":28.4,"carbs":14.0,"fats":27.8,"kcal":420,"fibers":0.0},{"name":"Groseille","proteins":1.4,"carbs":13.8,"fats":0.2,"kcal":56,"fibers":4.3},{"name":"Pomme","proteins":0.2,"carbs":13.8,"fats":0.1,"kcal":52,"fibers":2.4},{"name":"Seitan","proteins":75.2,"carbs":13.8,"fats":1.85,"kcal":370,"fibers":0.6},{"name":"Noix","proteins":15.2,"carbs":13.7,"fats":65.2,"kcal":654,"fibers":6.7},{"name":"Jus de grenade","proteins":0.15,"carbs":13.13,"fats":0.29,"kcal":54,"fibers":0.1},{"name":"Pignon","proteins":13.7,"carbs":13.1,"fats":68.3,"kcal":673,"fibers":3.7},{"name":"Ananas","proteins":0.5,"carbs":13.1,"fats":0.12,"kcal":50,"fibers":1.4},{"name":"Fruit du dragon","proteins":1.0,"carbs":13.0,"fats":0.0,"kcal":60,"fibers":3.0},{"name":"Jus d'ananas","proteins":0.36,"carbs":12.87,"fats":0.12,"kcal":53,"fibers":0.2},{"name":"Flageolet (conserve)","proteins":6.1,"carbs":12.2,"fats":0.8,"kcal":81,"fibers":6.3},{"name":"Kiwi","proteins":1.0,"carbs":12.2,"fats":0.8,"kcal":60,"fibers":1.35},{"name":"Jus de canneberge","proteins":0.39,"carbs":12.2,"fats":0.13,"kcal":48,"fibers":0.1},{"name":"Framboises","proteins":1.2,"carbs":12.0,"fats":0.6,"kcal":52,"fibers":6.5},{"name":"Canneberge","proteins":0.46,"carbs":12.0,"fats":0.13,"kcal":46,"fibers":3.6},{"name":"Clémentine","proteins":0.85,"carbs":12.0,"fats":0.15,"kcal":47,"fibers":1.7},{"name":"Noix du Brésil","proteins":14.3,"carbs":11.7,"fats":67.1,"kcal":659,"fibers":7.5},{"name":"Butternut","proteins":1.0,"carbs":11.7,"fats":0.1,"kcal":45,"fibers":2.0},{"name":"Orange","proteins":0.7,"carbs":11.5,"fats":0.2,"kcal":46,"fibers":2.4},{"name":"Prune","proteins":0.7,"carbs":11.4,"fats":0.3,"kcal":46,"fibers":1.4},{"name":"Jus de pomme","proteins":0.1,"carbs":11.3,"fats":0.13,"kcal":46,"fibers":0.2},{"name":"Abricot","proteins":1.4,"carbs":11.1,"fats":0.4,"kcal":48,"fibers":2.0},{"name":"Jus d'orange","proteins":0.68,"carbs":11.0,"fats":0.15,"kcal":47,"fibers":0.3},{"name":"Papaye","proteins":0.5,"carbs":10.8,"fats":0.26,"kcal":43,"fibers":1.7},{"name":"Graines de courges","proteins":30.2,"carbs":10.7,"fats":49.0,"kcal":559,"fibers":6.0},{"name":"Petits pois (en conserve)","proteins":5.1,"carbs":10.7,"fats":0.8,"kcal":82,"fibers":5.75},{"name":"Nectarine","proteins":1.06,"carbs":10.6,"fats":0.3,"kcal":44,"fibers":1.7},{"name":"Artichaut","proteins":3.3,"carbs":10.5,"fats":0.15,"kcal":47,"fibers":5.4},{"name":"Citron vert","proteins":0.7,"carbs":10.5,"fats":0.2,"kcal":30,"fibers":2.8},{"name":"Groseille à maquereau","proteins":0.88,"carbs":10.2,"fats":0.58,"kcal":44,"fibers":4.3},{"name":"Oignons (rouge)","proteins":0.9,"carbs":9.9,"fats":0.1,"kcal":44,"fibers":2.2},{"name":"Mûre","proteins":1.39,"carbs":9.61,"fats":0.49,"kcal":43,"fibers":5.3},{"name":"Pomelo","proteins":0.76,"carbs":9.6,"fats":0.04,"kcal":38,"fibers":1.0},{"name":"Figue de barbarie","proteins":0.73,"carbs":9.57,"fats":0.51,"kcal":41,"fibers":3.6},{"name":"Carottes","proteins":1.0,"carbs":9.5,"fats":0.2,"kcal":41,"fibers":2.8},{"name":"Betterave","proteins":1.6,"carbs":9.5,"fats":0.2,"kcal":43,"fibers":2.8},{"name":"Pêche","proteins":0.9,"carbs":9.5,"fats":0.25,"kcal":39,"fibers":1.5},{"name":"Jus de myrtille","proteins":0.48,"carbs":9.42,"fats":0.21,"kcal":37,"fibers":1.6},{"name":"Citron jaune","proteins":1.1,"carbs":9.3,"fats":0.3,"kcal":29,"fibers":2.8},{"name":"Jus de carotte","proteins":0.95,"carbs":9.28,"fats":0.15,"kcal":40,"fibers":0.8},{"name":"Jus de pamplemousse","proteins":0.5,"carbs":9.2,"fats":0.1,"kcal":39,"fibers":0.1},{"name":"Lait de riz","proteins":0.28,"carbs":9.17,"fats":0.97,"kcal":47,"fibers":0.3},{"name":"Choux de Bruxelles","proteins":3.4,"carbs":9.0,"fats":0.3,"kcal":43,"fibers":3.8},{"name":"Graines de chanvre","proteins":31.6,"carbs":8.7,"fats":48.8,"kcal":553,"fibers":4.0},{"name":"Melon","proteins":0.8,"carbs":8.7,"fats":0.2,"kcal":38,"fibers":0.8},{"name":"Myrtille \"Huckleberry\"","proteins":0.4,"carbs":8.7,"fats":0.1,"kcal":37,"fibers":0.0},{"name":"Chou-navet","proteins":1.08,"carbs":8.62,"fats":0.16,"kcal":37,"fibers":2.3},{"name":"Avocat","proteins":2.0,"carbs":8.6,"fats":15.4,"kcal":167,"fibers":6.8},{"name":"Oignons (jaune)","proteins":0.8,"carbs":8.6,"fats":0.05,"kcal":38,"fibers":1.9},{"name":"Courge (d'hiver)","proteins":1.0,"carbs":8.6,"fats":0.1,"kcal":34,"fibers":1.5},{"name":"Oignons (blanc)","proteins":0.9,"carbs":7.7,"fats":0.1,"kcal":36,"fibers":1.2},{"name":"Tempeh","proteins":20.3,"carbs":7.64,"fats":10.8,"kcal":192,"fibers":0.0},{"name":"Fraises","proteins":0.6,"carbs":7.6,"fats":0.2,"kcal":35,"fibers":1.8},{"name":"Pastèque","proteins":0.6,"carbs":7.5,"fats":0.15,"kcal":30,"fibers":0.4},{"name":"Gombo","proteins":1.93,"carbs":7.45,"fats":0.19,"kcal":33,"fibers":3.2},{"name":"Chou rouge","proteins":1.43,"carbs":7.37,"fats":0.16,"kcal":31,"fibers":2.1},{"name":"Fenouil","proteins":1.24,"carbs":7.3,"fats":0.2,"kcal":31,"fibers":3.1},{"name":"Crème légère","proteins":3.5,"carbs":7.1,"fats":10.6,"kcal":136,"fibers":0.0},{"name":"Haricots verts","proteins":1.8,"carbs":7.0,"fats":0.2,"kcal":31,"fibers":2.7},{"name":"Girolle / Chanterelle","proteins":1.5,"carbs":6.86,"fats":0.53,"kcal":32,"fibers":3.8},{"name":"Carambole","proteins":1.05,"carbs":6.7,"fats":0.35,"kcal":31,"fibers":2.8},{"name":"Citrouille","proteins":1.0,"carbs":6.5,"fats":0.1,"kcal":26,"fibers":0.5},{"name":"Navet","proteins":0.9,"carbs":6.43,"fats":0.1,"kcal":22,"fibers":1.8},{"name":"Poivron (jaune)","proteins":1.0,"carbs":6.3,"fats":0.2,"kcal":27,"fibers":0.9},{"name":"Mange-tout (cru)","proteins":3.1,"carbs":6.2,"fats":0.3,"kcal":36,"fibers":2.63},{"name":"Brocoli","proteins":2.5,"carbs":6.2,"fats":0.3,"kcal":39,"fibers":2.4},{"name":"Poivron (rouge)","proteins":1.0,"carbs":6.0,"fats":0.3,"kcal":26,"fibers":2.1},{"name":"Jus de betterave","proteins":0.72,"carbs":5.91,"fats":0.06,"kcal":25,"fibers":1.1},{"name":"Aubergine","proteins":1.0,"carbs":5.9,"fats":0.2,"kcal":25,"fibers":3.0},{"name":"Cidre","proteins":0.0,"carbs":5.9,"fats":0.0,"kcal":56,"fibers":0.0},{"name":"Chou","proteins":1.3,"carbs":5.8,"fats":0.1,"kcal":25,"fibers":2.5},{"name":"Haricots beurre (cru)","proteins":1.85,"carbs":5.6,"fats":0.16,"kcal":31,"fibers":2.45},{"name":"Lait de coco","proteins":2.29,"carbs":5.54,"fats":23.84,"kcal":230,"fibers":2.2},{"name":"Radis noir","proteins":0.94,"carbs":5.52,"fats":0.3,"kcal":29,"fibers":1.2},{"name":"Noix de Macademia","proteins":9.33,"carbs":5.22,"fats":75.8,"kcal":740,"fibers":8.6},{"name":"Pousse de bambou","proteins":2.6,"carbs":5.2,"fats":0.3,"kcal":27,"fibers":2.2},{"name":"Morille","proteins":3.12,"carbs":5.1,"fats":0.6,"kcal":31,"fibers":2.8},{"name":"Chou-fleur","proteins":2.0,"carbs":5.0,"fats":0.3,"kcal":25,"fibers":2.0},{"name":"Saké","proteins":0.5,"carbs":5.0,"fats":0.0,"kcal":134,"fibers":0.0},{"name":"Olive","proteins":1.15,"carbs":4.96,"fats":12.9,"kcal":141,"fibers":4.0},{"name":"Huître","proteins":9.45,"carbs":4.95,"fats":2.3,"kcal":81,"fibers":0.0},{"name":"Lait écrémé","proteins":3.4,"carbs":4.9,"fats":0.2,"kcal":35,"fibers":0.0},{"name":"Lait demi-écrémé","proteins":3.2,"carbs":4.9,"fats":1.5,"kcal":46,"fibers":0.0},{"name":"Kéfir","proteins":3.8,"carbs":4.8,"fats":1.0,"kcal":43,"fibers":0.0},{"name":"Feuilles de chicorée","proteins":1.7,"carbs":4.7,"fats":0.3,"kcal":23,"fibers":4.0},{"name":"Coque","proteins":13.5,"carbs":4.7,"fats":0.7,"kcal":79,"fibers":0.0},{"name":"Yaourt, lait entier (sans sucres ajoutés)","proteins":3.47,"carbs":4.66,"fats":3.25,"kcal":61,"fibers":0.0},{"name":"Poivron (vert)","proteins":0.9,"carbs":4.6,"fats":0.2,"kcal":20,"fibers":1.7},{"name":"Lait entier","proteins":3.3,"carbs":4.6,"fats":3.2,"kcal":61,"fibers":0.0},{"name":"Rhubarbe","proteins":0.9,"carbs":4.5,"fats":0.2,"kcal":21,"fibers":1.8},{"name":"Chayote","proteins":0.8,"carbs":4.5,"fats":0.1,"kcal":19,"fibers":1.7},{"name":"Lait de brebis (entier)","proteins":5.68,"carbs":4.5,"fats":6.97,"kcal":103,"fibers":0.0},{"name":"Boudin noir","proteins":12.2,"carbs":4.5,"fats":27.1,"kcal":313,"fibers":0.0},{"name":"Haricots plats (cru)","proteins":1.93,"carbs":4.47,"fats":0.12,"kcal":27,"fibers":2.97},{"name":"Faisselle (0% MG)","proteins":4.47,"carbs":4.44,"fats":0.0,"kcal":36,"fibers":0.0},{"name":"Skyr","proteins":11.0,"carbs":4.41,"fats":0.22,"kcal":62,"fibers":0.0},{"name":"Chou (kale)","proteins":2.9,"carbs":4.4,"fats":1.5,"kcal":35,"fibers":4.1},{"name":"Fromage cottage (2% MG)","proteins":11.0,"carbs":4.3,"fats":2.3,"kcal":82,"fibers":0.0},{"name":"Lait de chèvre (demi-écrémé)","proteins":3.77,"carbs":4.13,"fats":1.57,"kcal":46,"fibers":0.0},{"name":"Asperges","proteins":2.2,"carbs":4.0,"fats":0.1,"kcal":20,"fibers":2.1},{"name":"Cardon","proteins":0.7,"carbs":4.0,"fats":0.1,"kcal":17,"fibers":1.6},{"name":"Tomate","proteins":0.7,"carbs":4.0,"fats":0.4,"kcal":22,"fibers":1.0},{"name":"Cotija","proteins":20.0,"carbs":4.0,"fats":30.0,"kcal":366,"fibers":0.0},{"name":"Noix de Pili","proteins":10.8,"carbs":4.0,"fats":79.6,"kcal":719,"fibers":0.0},{"name":"Lait de chèvre (entier)","proteins":3.22,"carbs":4.0,"fats":3.2,"kcal":57,"fibers":0.0},{"name":"Feta","proteins":14.2,"carbs":3.9,"fats":21.5,"kcal":265,"fibers":0.0},{"name":"Foie de bœuf","proteins":20.4,"carbs":3.9,"fats":3.6,"kcal":135,"fibers":0.0},{"name":"Fromage blanc 0%","proteins":7.95,"carbs":3.89,"fats":0.04,"kcal":50,"fibers":0.0},{"name":"Rosé","proteins":0.36,"carbs":3.8,"fats":0.0,"kcal":83,"fibers":0.0},{"name":"Blette","proteins":1.8,"carbs":3.74,"fats":0.2,"kcal":19,"fibers":1.1},{"name":"Moules","proteins":11.9,"carbs":3.7,"fats":2.24,"kcal":86,"fibers":0.0},{"name":"Langue de bœuf","proteins":14.9,"carbs":3.7,"fats":16.1,"kcal":224,"fibers":0.0},{"name":"Yaourt grec (sans matière grasse)","proteins":10.3,"carbs":3.64,"fats":0.37,"kcal":59,"fibers":0.0},{"name":"Épinards","proteins":2.9,"carbs":3.6,"fats":0.4,"kcal":23,"fibers":2.2},{"name":"Concombre","proteins":0.6,"carbs":3.6,"fats":0.1,"kcal":15,"fibers":0.5},{"name":"Jaune d'œuf","proteins":15.9,"carbs":3.6,"fats":26.5,"kcal":322,"fibers":0.0},{"name":"Palourde","proteins":14.7,"carbs":3.57,"fats":1.0,"kcal":86,"fibers":0.0},{"name":"Faisselle (6% MG)","proteins":4.47,"carbs":3.57,"fats":5.5,"kcal":84,"fibers":0.0},{"name":"Jus de tomate","proteins":0.85,"carbs":3.53,"fats":0.29,"kcal":17,"fibers":0.4},{"name":"Haricots beurre (en conserve)","proteins":1.22,"carbs":3.48,"fats":0.23,"kcal":21,"fibers":1.68},{"name":"Radis","proteins":0.7,"carbs":3.4,"fats":0.1,"kcal":16,"fibers":1.6},{"name":"Endive","proteins":1.25,"carbs":3.35,"fats":0.2,"kcal":17,"fibers":3.1},{"name":"Salade (romaine)","proteins":1.2,"carbs":3.3,"fats":0.3,"kcal":17,"fibers":2.1},{"name":"Courge (d'été)","proteins":1.2,"carbs":3.3,"fats":0.2,"kcal":16,"fibers":1.1},{"name":"Champignons de Paris","proteins":3.1,"carbs":3.3,"fats":0.3,"kcal":22,"fibers":1.0},{"name":"Coquille Saint-Jacques","proteins":12.1,"carbs":3.18,"fats":0.5,"kcal":69,"fibers":0.0},{"name":"Courgette","proteins":1.2,"carbs":3.1,"fats":0.3,"kcal":17,"fibers":1.0},{"name":"Calamar","proteins":15.6,"carbs":3.1,"fats":1.4,"kcal":92,"fibers":0.0},{"name":"Cèpe","proteins":3.13,"carbs":3.0,"fats":0.43,"kcal":32,"fibers":1.93},{"name":"Céleri","proteins":0.7,"carbs":3.0,"fats":0.2,"kcal":14,"fibers":1.6},{"name":"Laitue iceberg","proteins":0.9,"carbs":3.0,"fats":0.14,"kcal":14,"fibers":1.2},{"name":"Foie de veau","proteins":19.9,"carbs":2.9,"fats":4.8,"kcal":140,"fibers":0.0},{"name":"Tofu","proteins":13.4,"carbs":2.87,"fats":8.5,"kcal":148,"fibers":0.5},{"name":"Pastis","proteins":0.0,"carbs":2.86,"fats":0.0,"kcal":274,"fibers":0.0},{"name":"Crème épaisse","proteins":2.8,"carbs":2.8,"fats":36.0,"kcal":340,"fibers":0.0},{"name":"Champagne","proteins":0.3,"carbs":2.8,"fats":0.0,"kcal":76,"fibers":0.0},{"name":"Vin rouge","proteins":0.07,"carbs":2.61,"fats":0.0,"kcal":85,"fibers":0.0},{"name":"Vin blanc","proteins":0.07,"carbs":2.6,"fats":0.0,"kcal":82,"fibers":0.0},{"name":"Merguez","proteins":13.5,"carbs":2.5,"fats":28.0,"kcal":316,"fibers":0.0},{"name":"Foie de porc","proteins":21.4,"carbs":2.5,"fats":3.6,"kcal":134,"fibers":0.0},{"name":"Mozzarella","proteins":22.2,"carbs":2.4,"fats":22.1,"kcal":299,"fibers":0.0},{"name":"Pak-choï","proteins":1.5,"carbs":2.2,"fats":0.2,"kcal":13,"fibers":1.0},{"name":"Fromage de chèvre (pâte dure)","proteins":30.5,"carbs":2.2,"fats":35.6,"kcal":452,"fibers":0.0},{"name":"Gouda","proteins":24.9,"carbs":2.2,"fats":27.4,"kcal":356,"fibers":0.0},{"name":"Poulpe","proteins":14.9,"carbs":2.2,"fats":1.04,"kcal":82,"fibers":0.0},{"name":"Chéddar","proteins":24.2,"carbs":2.13,"fats":33.8,"kcal":410,"fibers":0.0},{"name":"Graines de luzerne","proteins":3.99,"carbs":2.1,"fats":0.69,"kcal":23,"fibers":1.9},{"name":"Roquefort","proteins":21.5,"carbs":2.0,"fats":30.6,"kcal":369,"fibers":0.0},{"name":"Escargot (cru)","proteins":16.1,"carbs":2.0,"fats":1.4,"kcal":90,"fibers":0.0},{"name":"Langue de veau","proteins":17.2,"carbs":1.9,"fats":5.5,"kcal":131,"fibers":0.0},{"name":"Foie d'agneau","proteins":20.4,"carbs":1.8,"fats":5.0,"kcal":139,"fibers":0.0},{"name":"Foie gras (canard)","proteins":5.94,"carbs":1.41,"fats":63.4,"kcal":600,"fibers":0.0},{"name":"Fromage d'Edam","proteins":25.0,"carbs":1.4,"fats":28.6,"kcal":357,"fibers":0.0},{"name":"Cœur de porc","proteins":17.3,"carbs":1.33,"fats":4.36,"kcal":118,"fibers":0.0},{"name":"Lait de soja","proteins":3.55,"carbs":1.29,"fats":2.12,"kcal":38,"fibers":0.3},{"name":"Foie de poulet","proteins":21.3,"carbs":1.13,"fats":4.88,"kcal":133,"fibers":0.0},{"name":"Viande de canard","proteins":18.3,"carbs":1.0,"fats":6.0,"kcal":135,"fibers":0.0},{"name":"Rein de veau","proteins":15.8,"carbs":0.85,"fats":3.12,"kcal":99,"fibers":0.0},{"name":"Rein d'agneau","proteins":15.7,"carbs":0.82,"fats":2.95,"kcal":97,"fibers":0.0},{"name":"Seiche","proteins":16.2,"carbs":0.8,"fats":0.7,"kcal":79,"fibers":0.0},{"name":"Blanc d'œuf","proteins":10.9,"carbs":0.73,"fats":0.2,"kcal":52,"fibers":0.0},{"name":"Cœur de poulet","proteins":15.6,"carbs":0.71,"fats":9.33,"kcal":153,"fibers":0.0},{"name":"Oeuf","proteins":12.6,"carbs":0.7,"fats":9.5,"kcal":143,"fibers":0.0},{"name":"Pigeon","proteins":18.9,"carbs":0.7,"fats":16.0,"kcal":222,"fibers":0.0},{"name":"Sardines","proteins":20.8,"carbs":0.5,"fats":10.45,"kcal":185,"fibers":0.1},{"name":"Camembert","proteins":19.8,"carbs":0.5,"fats":24.3,"kcal":300,"fibers":0.0},{"name":"Caille","proteins":22.5,"carbs":0.5,"fats":3.81,"kcal":126,"fibers":0.0},{"name":"Oeuf de caille","proteins":13.1,"carbs":0.41,"fats":11.1,"kcal":154,"fibers":0.0},{"name":"Cœur de dinde","proteins":16.7,"carbs":0.4,"fats":7.44,"kcal":140,"fibers":0.0},{"name":"Lait d'amande","proteins":0.55,"carbs":0.34,"fats":1.22,"kcal":15,"fibers":0.3},{"name":"Rein de bœuf","proteins":17.4,"carbs":0.3,"fats":3.1,"kcal":99,"fibers":0.0},{"name":"Andouille","proteins":18.4,"carbs":0.3,"fats":15.1,"kcal":211,"fibers":0.0},{"name":"Pecorino","proteins":28.0,"carbs":0.2,"fats":27.2,"kcal":361,"fibers":0.0},{"name":"Mandrin de bœuf","proteins":21.8,"carbs":0.16,"fats":4.48,"kcal":128,"fibers":0.0},{"name":"Blanc de poulet","proteins":23.7,"carbs":0.14,"fats":1.5,"kcal":114,"fibers":0.0},{"name":"Cœur de bœuf","proteins":17.7,"carbs":0.14,"fats":3.94,"kcal":112,"fibers":0.0},{"name":"Fromage de chèvre (pâte semi-molle)","proteins":21.6,"carbs":0.12,"fats":29.8,"kcal":364,"fibers":0.0},{"name":"Whiskey","proteins":0.0,"carbs":0.1,"fats":0.0,"kcal":252,"fibers":0.0},{"name":"Cœur de veau","proteins":17.2,"carbs":0.08,"fats":3.98,"kcal":110,"fibers":0.0},{"name":"Beurre (salé)","proteins":0.85,"carbs":0.06,"fats":81.1,"kcal":717,"fibers":0.0},{"name":"Bison","proteins":20.2,"carbs":0.05,"fats":7.21,"kcal":146,"fibers":0.0},{"name":"Crabe (cru)","proteins":18.1,"carbs":0.04,"fats":1.1,"kcal":87,"fibers":0.0},{"name":"Vodka","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":242,"fibers":0.0},{"name":"Gruyère","proteins":28.4,"carbs":0.0,"fats":34.6,"kcal":423,"fibers":0.0},{"name":"Comté","proteins":27.2,"carbs":0.0,"fats":34.6,"kcal":418,"fibers":0.0},{"name":"Tomme","proteins":21.6,"carbs":0.0,"fats":29.4,"kcal":350,"fibers":0.0},{"name":"Emmental","proteins":27.9,"carbs":0.0,"fats":28.8,"kcal":373,"fibers":0.0},{"name":"Mimolette","proteins":24.9,"carbs":0.0,"fats":23.4,"kcal":308,"fibers":0.0},{"name":"Fourme d'Ambert","proteins":19.9,"carbs":0.0,"fats":27.6,"kcal":326,"fibers":0.0},{"name":"Anchois","proteins":20.4,"carbs":0.0,"fats":4.84,"kcal":131,"fibers":0.0},{"name":"Fromage de chèvre (pâte molle)","proteins":18.5,"carbs":0.0,"fats":21.1,"kcal":264,"fibers":0.0},{"name":"Carrelet","proteins":20.0,"carbs":0.0,"fats":0.94,"kcal":89,"fibers":0.0},{"name":"Picodon","proteins":20.7,"carbs":0.0,"fats":26.0,"kcal":315,"fibers":0.0},{"name":"Époisses","proteins":17.8,"carbs":0.0,"fats":24.5,"kcal":290,"fibers":0.0},{"name":"Homard","proteins":16.5,"carbs":0.0,"fats":0.75,"kcal":77,"fibers":0.0},{"name":"Perche","proteins":19.4,"carbs":0.0,"fats":0.92,"kcal":91,"fibers":0.0},{"name":"Orphie","proteins":20.0,"carbs":0.0,"fats":5.91,"kcal":133,"fibers":0.0},{"name":"Congre","proteins":18.3,"carbs":0.0,"fats":4.6,"kcal":115,"fibers":0.0},{"name":"Truite","proteins":20.5,"carbs":0.0,"fats":3.5,"kcal":119,"fibers":0.0},{"name":"Crevettes (grises)","proteins":20.1,"carbs":0.0,"fats":0.51,"kcal":85,"fibers":0.0},{"name":"Hareng","proteins":18.0,"carbs":0.0,"fats":9.0,"kcal":158,"fibers":0.0},{"name":"Bulot","proteins":23.8,"carbs":0.0,"fats":0.4,"kcal":137,"fibers":0.0},{"name":"Brochet","proteins":19.3,"carbs":0.0,"fats":0.7,"kcal":88,"fibers":0.0},{"name":"Bogue","proteins":17.9,"carbs":0.0,"fats":2.0,"kcal":90,"fibers":0.0},{"name":"Lotte","proteins":19.3,"carbs":0.0,"fats":0.81,"kcal":90,"fibers":0.0},{"name":"Turbot","proteins":17.9,"carbs":0.0,"fats":1.55,"kcal":86,"fibers":0.0},{"name":"Merlan","proteins":18.3,"carbs":0.0,"fats":1.31,"kcal":90,"fibers":0.0},{"name":"Limande","proteins":18.3,"carbs":0.0,"fats":0.85,"kcal":81,"fibers":0.0},{"name":"Carangue","proteins":19.9,"carbs":0.0,"fats":2.7,"kcal":104,"fibers":0.0},{"name":"Carpe","proteins":17.8,"carbs":0.0,"fats":5.6,"kcal":127,"fibers":0.0},{"name":"Mulet","proteins":19.4,"carbs":0.0,"fats":3.8,"kcal":117,"fibers":0.0},{"name":"Requin","proteins":21.0,"carbs":0.0,"fats":4.5,"kcal":130,"fibers":0.0},{"name":"Denté","proteins":17.0,"carbs":0.0,"fats":3.5,"kcal":99,"fibers":0.0},{"name":"Daurade","proteins":18.1,"carbs":0.0,"fats":2.31,"kcal":93,"fibers":0.0},{"name":"Vivaneau","proteins":20.5,"carbs":0.0,"fats":1.34,"kcal":100,"fibers":0.0},{"name":"Salema pagre","proteins":18.0,"carbs":0.0,"fats":2.5,"kcal":95,"fibers":0.0},{"name":"Écrevisse","proteins":16.0,"carbs":0.0,"fats":0.95,"kcal":77,"fibers":0.0},{"name":"Mérou","proteins":19.4,"carbs":0.0,"fats":1.02,"kcal":92,"fibers":0.0},{"name":"Merlu","proteins":17.6,"carbs":0.0,"fats":1.35,"kcal":83,"fibers":0.0},{"name":"Bifteck de bœuf","proteins":22.4,"carbs":0.0,"fats":5.3,"kcal":144,"fibers":0.0},{"name":"Filet de bœuf (cru + maigre)","proteins":22.3,"carbs":0.0,"fats":3.5,"kcal":127,"fibers":0.0},{"name":"Filet mignon de bœuf (cru + maigre)","proteins":22.1,"carbs":0.0,"fats":5.9,"kcal":148,"fibers":0.0},{"name":"Sole","proteins":12.4,"carbs":0.0,"fats":1.93,"kcal":70,"fibers":0.0},{"name":"Anguille","proteins":18.4,"carbs":0.0,"fats":11.7,"kcal":184,"fibers":0.0},{"name":"Lompe","proteins":10.0,"carbs":0.0,"fats":14.2,"kcal":168,"fibers":0.0},{"name":"Lingue","proteins":10.0,"carbs":0.0,"fats":14.2,"kcal":168,"fibers":0.0},{"name":"Filet d'agneau (maigre + cuit)","proteins":29.7,"carbs":0.0,"fats":9.6,"kcal":214,"fibers":0.0},{"name":"Baudroie","proteins":15.1,"carbs":0.0,"fats":0.74,"kcal":67,"fibers":0.0},{"name":"Cuisse de grenouille","proteins":16.4,"carbs":0.0,"fats":0.3,"kcal":73,"fibers":0.0},{"name":"Colin","proteins":17.8,"carbs":0.0,"fats":0.7,"kcal":82,"fibers":0.0},{"name":"Bonite","proteins":22.3,"carbs":0.0,"fats":8.0,"kcal":161,"fibers":0.0},{"name":"Langue de porc","proteins":16.3,"carbs":0.0,"fats":17.2,"kcal":225,"fibers":0.0},{"name":"Bar","proteins":17.7,"carbs":0.0,"fats":2.33,"kcal":97,"fibers":0.0},{"name":"Aile de poulet","proteins":22.0,"carbs":0.0,"fats":3.54,"kcal":126,"fibers":0.0},{"name":"Viande d'oie","proteins":22.6,"carbs":0.0,"fats":7.12,"kcal":155,"fibers":0.0},{"name":"Faisan","proteins":23.6,"carbs":0.0,"fats":3.64,"kcal":133,"fibers":0.0},{"name":"Goberge","proteins":17.2,"carbs":0.0,"fats":0.82,"kcal":76,"fibers":0.0},{"name":"Maquereau","proteins":18.6,"carbs":0.0,"fats":13.9,"kcal":205,"fibers":0.0},{"name":"Lapin","proteins":21.8,"carbs":0.0,"fats":2.32,"kcal":114,"fibers":0.0},{"name":"Sanglier","proteins":21.5,"carbs":0.0,"fats":3.33,"kcal":122,"fibers":0.0},{"name":"Raie","proteins":21.4,"carbs":0.0,"fats":0.47,"kcal":90,"fibers":0.0},{"name":"Filet de veau (maigre)","proteins":21.8,"carbs":0.0,"fats":2.9,"kcal":114,"fibers":0.0},{"name":"Aiglefin / haddock","proteins":16.3,"carbs":0.0,"fats":0.45,"kcal":74,"fibers":0.0},{"name":"Cuisse de poulet","proteins":19.2,"carbs":0.0,"fats":4.22,"kcal":120,"fibers":0.0},{"name":"Cerveau de porc","proteins":10.3,"carbs":0.0,"fats":9.21,"kcal":127,"fibers":0.0},{"name":"Cerveau de veau","proteins":10.3,"carbs":0.0,"fats":8.21,"kcal":118,"fibers":0.0},{"name":"Tilapia","proteins":20.1,"carbs":0.0,"fats":1.7,"kcal":96,"fibers":0.0},{"name":"Mouton","proteins":20.6,"carbs":0.0,"fats":6.11,"kcal":137,"fibers":0.0},{"name":"Rein de porc","proteins":16.5,"carbs":0.0,"fats":3.25,"kcal":100,"fibers":0.0},{"name":"Langue d'agneau","proteins":15.7,"carbs":0.0,"fats":17.2,"kcal":222,"fibers":0.0},{"name":"Thon (cru)","proteins":23.3,"carbs":0.0,"fats":4.9,"kcal":144,"fibers":0.0},{"name":"Flétan","proteins":18.6,"carbs":0.0,"fats":1.33,"kcal":91,"fibers":0.0},{"name":"Saumon","proteins":20.5,"carbs":0.0,"fats":4.4,"kcal":127,"fibers":0.0},{"name":"Autruche","proteins":20.2,"carbs":0.0,"fats":8.7,"kcal":159,"fibers":0.0},{"name":"Cheval","proteins":21.4,"carbs":0.0,"fats":4.6,"kcal":133,"fibers":0.0},{"name":"Espadon","proteins":19.7,"carbs":0.0,"fats":6.6,"kcal":144,"fibers":0.0},{"name":"Filet de porc (cru + maigre)","proteins":22.4,"carbs":0.0,"fats":4.0,"kcal":132,"fibers":0.0},{"name":"Poitrine de porc (cru)","proteins":9.3,"carbs":0.0,"fats":53.0,"kcal":518,"fibers":0.0},{"name":"Cerf","proteins":23.0,"carbs":0.0,"fats":2.42,"kcal":120,"fibers":0.0},{"name":"Poulet (poitrine)","proteins":22.5,"carbs":0.0,"fats":2.62,"kcal":120,"fibers":0.0},{"name":"Cœur d'agneau","proteins":18.1,"carbs":0.0,"fats":3.68,"kcal":105,"fibers":0.0},{"name":"Cerveau d'agneau","proteins":11.3,"carbs":0.0,"fats":8.03,"kcal":118,"fibers":0.0},{"name":"Albacore / Thon blanc","proteins":27.2,"carbs":0.0,"fats":1.37,"kcal":121,"fibers":0.0},{"name":"Huile d'olive","proteins":0.0,"carbs":0.0,"fats":100.0,"kcal":900,"fibers":0.0},{"name":"Huile de lin","proteins":0.0,"carbs":0.0,"fats":100.0,"kcal":900,"fibers":0.0},{"name":"Huile de coco","proteins":0.0,"carbs":0.0,"fats":99.1,"kcal":900,"fibers":0.0},{"name":"Sprat","proteins":19.8,"carbs":0.0,"fats":11.9,"kcal":186,"fibers":0.0},{"name":"Capelan","proteins":18.7,"carbs":0.0,"fats":1.71,"kcal":90,"fibers":0.0},{"name":"Huile de noix","proteins":0.0,"carbs":0.0,"fats":100.0,"kcal":900,"fibers":0.0},{"name":"Huile de tournesol","proteins":0.0,"carbs":0.0,"fats":100.0,"kcal":900,"fibers":0.0},{"name":"Huile de sésame","proteins":0.0,"carbs":0.0,"fats":100.0,"kcal":900,"fibers":0.0},{"name":"Huile de palme","proteins":0.0,"carbs":0.0,"fats":100.0,"kcal":900,"fibers":0.0},{"name":"Huile de pépins de raisins","proteins":0.0,"carbs":0.0,"fats":100.0,"kcal":900,"fibers":0.0},{"name":"Huile de colza","proteins":0.0,"carbs":0.0,"fats":100.0,"kcal":900,"fibers":0.0},{"name":"Huile d'avocat","proteins":0.0,"carbs":0.0,"fats":100.0,"kcal":900,"fibers":0.0},{"name":"Gin","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":265,"fibers":0.0},{"name":"Tequila","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":231,"fibers":0.0},{"name":"Rum","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":231,"fibers":0.0},{"name":"Cardine","proteins":19.9,"carbs":0.0,"fats":1.53,"kcal":93,"fibers":0.0},{"name":"Phoque (viande)","proteins":26.7,"carbs":0.0,"fats":0.4,"kcal":110,"fibers":0.0},{"name":"Béluga (viande)","proteins":26.5,"carbs":0.0,"fats":0.5,"kcal":111,"fibers":0.0},{"name":"Morse","proteins":19.2,"carbs":0.0,"fats":13.6,"kcal":199,"fibers":0.0},{"name":"Castor","proteins":24.0,"carbs":0.0,"fats":4.8,"kcal":146,"fibers":0.0},{"name":"Ours","proteins":20.1,"carbs":0.0,"fats":8.3,"kcal":161,"fibers":0.0},{"name":"Caribou","proteins":22.6,"carbs":0.0,"fats":3.36,"kcal":127,"fibers":0.0},{"name":"Élan","proteins":22.2,"carbs":0.0,"fats":0.74,"kcal":102,"fibers":0.0},{"name":"Rat musqué","proteins":20.8,"carbs":0.0,"fats":8.1,"kcal":162,"fibers":0.0},{"name":"Grouse (blanc, sans peau)","proteins":25.9,"carbs":0.0,"fats":0.88,"kcal":112,"fibers":0.0},{"name":"Béluga (œil)","proteins":19.6,"carbs":0.0,"fats":23.3,"kcal":291,"fibers":0.0},{"name":"Lièvre (cru)","proteins":21.6,"carbs":0.0,"fats":2.67,"kcal":111,"fibers":0.0},{"name":"Cognac","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":231,"fibers":0.0},{"name":"Phoque (cru)","proteins":28.4,"carbs":0.0,"fats":3.2,"kcal":142,"fibers":0.0},{"name":"Tamarin","proteins":2.8,"carbs":59.9,"fats":0.6,"kcal":256,"fibers":2.5},{"name":"Tomate en arbre","proteins":1.0,"carbs":8.3,"fats":1.0,"kcal":30,"fibers":1.0},{"name":"Crevettes roses","proteins":21.9,"carbs":0.0,"fats":0.53,"kcal":92,"fibers":0.0},{"name":"Schweppes","proteins":0.07,"carbs":8.28,"fats":0.07,"kcal":34,"fibers":0.05},{"name":"Salicorne","proteins":0.67,"carbs":1.1,"fats":0.24,"kcal":10,"fibers":2.46},{"name":"Couteau","proteins":16.4,"carbs":3.64,"fats":1.82,"kcal":91,"fibers":0.0},{"name":"Potimarron","proteins":0.63,"carbs":3.1,"fats":0.1,"kcal":16,"fibers":1.1},{"name":"Nashi","proteins":0.5,"carbs":10.6,"fats":0.23,"kcal":42,"fibers":3.6},{"name":"Muscat","proteins":0.07,"carbs":5.23,"fats":0.0,"kcal":82,"fibers":0.0},{"name":"Melon cornu","proteins":1.78,"carbs":7.56,"fats":1.26,"kcal":44,"fibers":0.0},{"name":"Martini","proteins":0.07,"carbs":0.15,"fats":0.0,"kcal":201,"fibers":0.0},{"name":"Mâche","proteins":2.0,"carbs":0.5,"fats":0.0,"kcal":17,"fibers":2.3},{"name":"Saucisse chipolata","proteins":18.8,"carbs":0.8,"fats":22.4,"kcal":282,"fibers":0.0},{"name":"Bière 8% alcool","proteins":0.63,"carbs":4.6,"fats":0.0,"kcal":63,"fibers":0.0},{"name":"Bière 4-5% alcool","proteins":0.39,"carbs":2.7,"fats":0.0,"kcal":37,"fibers":0.0},{"name":"Bière 3% alcool","proteins":0.31,"carbs":4.62,"fats":0.0,"kcal":35,"fibers":0.0},{"name":"Oseille","proteins":1.84,"carbs":1.6,"fats":0.65,"kcal":20,"fibers":1.8},{"name":"Margarine 80% matières grasses non salée","proteins":0.39,"carbs":0.3,"fats":80.4,"kcal":726,"fibers":0.0},{"name":"Margarine 70% matières grasses non salée","proteins":0.13,"carbs":0.24,"fats":70.0,"kcal":631,"fibers":0.0},{"name":"Margarine 50-63% matières grasses légèrement salée","proteins":0.2,"carbs":0.2,"fats":58.0,"kcal":523,"fibers":0.0},{"name":"Graisse de poulet","proteins":0.0,"carbs":0.0,"fats":99.8,"kcal":898,"fibers":0.0},{"name":"Graisse de canard","proteins":0.0,"carbs":0.0,"fats":99.8,"kcal":898,"fibers":0.0},{"name":"Graisse d'oie","proteins":0.0,"carbs":0.0,"fats":99.8,"kcal":898,"fibers":0.0},{"name":"Graisse de dinde","proteins":0.0,"carbs":0.0,"fats":99.8,"kcal":898,"fibers":0.0},{"name":"Graisse de porc","proteins":2.92,"carbs":0.0,"fats":88.7,"kcal":810,"fibers":0.0},{"name":"Topinambour cuit","proteins":1.8,"carbs":16.0,"fats":0.7,"kcal":82,"fibers":2.2},{"name":"Purée de pommes de terre","proteins":2.11,"carbs":12.7,"fats":3.25,"kcal":92,"fibers":1.58},{"name":"Chips natures, à la pomme de terre","proteins":5.67,"carbs":51.1,"fats":34.3,"kcal":545,"fibers":4.57},{"name":"Pommes de terre dauphine surgeléés","proteins":4.62,"carbs":25.6,"fats":17.7,"kcal":285,"fibers":2.34},{"name":"Pommes de terre duchesse surgelées","proteins":2.8,"carbs":23.2,"fats":7.72,"kcal":178,"fibers":2.13},{"name":"Pommes de terre noisette surgelées","proteins":2.76,"carbs":24.9,"fats":7.22,"kcal":181,"fibers":2.82},{"name":"Steak haché de bœuf 5% matières grasses cru","proteins":21.9,"carbs":0.3,"fats":4.59,"kcal":130,"fibers":0.0},{"name":"Steak haché de bœuf 10% matières grasses cru","proteins":20.0,"carbs":0.05,"fats":10.1,"kcal":171,"fibers":0.0},{"name":"Steak haché de bœuf 15% matières grasses cru","proteins":20.2,"carbs":0.47,"fats":14.1,"kcal":209,"fibers":0.0},{"name":"Steak haché de bœuf 20% matières grasses cru","proteins":17.3,"carbs":0.0,"fats":20.0,"kcal":249,"fibers":0.0},{"name":"Filet de bacon","proteins":23.1,"carbs":0.7,"fats":2.6,"kcal":118,"fibers":0.0},{"name":"Bresaola","proteins":31.6,"carbs":0.0,"fats":4.3,"kcal":165,"fibers":0.0},{"name":"Pâté Breton","proteins":11.0,"carbs":2.88,"fats":34.0,"kcal":363,"fibers":0.5},{"name":"Andouille","proteins":18.4,"carbs":0.3,"fats":15.1,"kcal":211,"fibers":0.0},{"name":"Jambon cuit","proteins":20.8,"carbs":0.81,"fats":4.28,"kcal":125,"fibers":0.15},{"name":"Jambon cuit peu de sel","proteins":20.8,"carbs":0.74,"fats":3.83,"kcal":121,"fibers":0.42},{"name":"Coppa","proteins":25.0,"carbs":1.0,"fats":20.0,"kcal":284,"fibers":0.0},{"name":"Pâté de gibier","proteins":15.0,"carbs":4.0,"fats":23.0,"kcal":284,"fibers":0.5},{"name":"Lardons crus","proteins":16.6,"carbs":1.01,"fats":22.1,"kcal":270,"fibers":0.38},{"name":"Mortadelle","proteins":15.0,"carbs":1.4,"fats":26.7,"kcal":305,"fibers":0.0},{"name":"Quenelle nature crue","proteins":7.68,"carbs":14.8,"fats":13.7,"kcal":217,"fibers":2.15},{"name":"Salami","proteins":17.7,"carbs":1.05,"fats":41.8,"kcal":451,"fibers":0.0},{"name":"Saucisse de Toulouse crue","proteins":13.2,"carbs":1.0,"fats":30.0,"kcal":327,"fibers":0.0},{"name":"Boulettes de bœuf cuites","proteins":18.5,"carbs":5.65,"fats":13.3,"kcal":217,"fibers":0.63},{"name":"Betterave rouge crue","proteins":1.74,"carbs":9.1,"fats":0.24,"kcal":46,"fibers":2.55},{"name":"Céleri-rave cru","proteins":1.38,"carbs":3.98,"fats":0.5,"kcal":29,"fibers":4.5},{"name":"Chicorée frisée crue","proteins":1.48,"carbs":2.4,"fats":0.25,"kcal":18,"fibers":2.4},{"name":"Chou frisé cru","proteins":4.33,"carbs":4.2,"fats":1.07,"kcal":44,"fibers":4.9},{"name":"Dourian pulpe cru","proteins":1.47,"carbs":23.3,"fats":5.33,"kcal":147,"fibers":3.8},{"name":"Feijoa pulpe crue","proteins":0.71,"carbs":8.2,"fats":0.42,"kcal":39,"fibers":6.4},{"name":"Prune Reine-Claude crue","proteins":0.94,"carbs":16.4,"fats":0.5,"kcal":71,"fibers":1.7},{"name":"Longan pulpe cru","proteins":1.31,"carbs":14.0,"fats":0.1,"kcal":62,"fibers":1.1},{"name":"Griotte crue","proteins":1.1,"carbs":10.5,"fats":0.3,"kcal":49,"fibers":1.65},{"name":"Coing cru","proteins":0.51,"carbs":13.4,"fats":0.1,"kcal":57,"fibers":1.9},{"name":"Ramboutan pulpe crue","proteins":0.65,"carbs":20.0,"fats":0.21,"kcal":85,"fibers":0.9},{"name":"Pétales de maïs natures non enrichis","proteins":8.14,"carbs":82.8,"fats":1.05,"kcal":380,"fibers":3.36},{"name":"Brioche","proteins":11.3,"carbs":46.0,"fats":19.1,"kcal":401,"fibers":0.5},{"name":"Brownie","proteins":5.94,"carbs":50.6,"fats":25.4,"kcal":458,"fibers":3.4},{"name":"Croissant","proteins":6.65,"carbs":40.4,"fats":20.0,"kcal":375,"fibers":2.32},{"name":"Pain au chocolat","proteins":7.47,"carbs":45.4,"fats":22.5,"kcal":423,"fibers":3.0},{"name":"Bière sans alcool","proteins":0.31,"carbs":4.89,"fats":0.0,"kcal":25,"fibers":0.0},{"name":"Sushis garnis de saumon","proteins":8.92,"carbs":13.4,"fats":1.74,"kcal":107,"fibers":0.6},{"name":"Sushi garni de crevettes","proteins":9.1,"carbs":13.9,"fats":0.7,"kcal":103,"fibers":0.6},{"name":"Sushi garni d'anguille","proteins":9.24,"carbs":13.4,"fats":5.2,"kcal":142,"fibers":0.6},{"name":"Sushi garni de crabe","proteins":3.85,"carbs":18.6,"fats":0.28,"kcal":95,"fibers":0.8},{"name":"Sushis garnis de thon","proteins":9.66,"carbs":13.4,"fats":0.29,"kcal":99,"fibers":0.6},{"name":"Sushi garni d'oeuf","proteins":7.41,"carbs":10.1,"fats":5.0,"kcal":119,"fibers":0.4},{"name":"Sushi roll au thon","proteins":7.4,"carbs":15.3,"fats":0.26,"kcal":97,"fibers":0.7},{"name":"Sushi roll avocat","proteins":1.81,"carbs":17.7,"fats":1.47,"kcal":92,"fibers":1.4},{"name":"Sushi roll au saumon","proteins":6.88,"carbs":15.3,"fats":1.28,"kcal":103,"fibers":0.7},{"name":"Sushi roll à la crevette","proteins":7.01,"carbs":15.7,"fats":0.55,"kcal":100,"fibers":0.7},{"name":"Sushi roll à l'anguille","proteins":7.1,"carbs":15.3,"fats":3.71,"kcal":127,"fibers":0.7},{"name":"Sushi roll aux légumes","proteins":1.81,"carbs":17.7,"fats":1.47,"kcal":92,"fibers":1.4},{"name":"Sushi roll California","proteins":2.92,"carbs":18.4,"fats":0.67,"kcal":93,"fibers":1.0},{"name":"Quatre-épices moulu","proteins":6.09,"carbs":72.1,"fats":8.69,"kcal":263,"fibers":21.6},{"name":"Graines d'anis","proteins":17.6,"carbs":50.0,"fats":15.9,"kcal":337,"fibers":14.6},{"name":"Graine de carvi","proteins":19.8,"carbs":49.9,"fats":14.6,"kcal":333,"fibers":38.0},{"name":"Cardamome","proteins":10.8,"carbs":68.5,"fats":6.7,"kcal":311,"fibers":28.0},{"name":"Graine de céleri","proteins":18.1,"carbs":41.4,"fats":25.3,"kcal":392,"fibers":11.8},{"name":"Piments forts séchés au soleil","proteins":10.6,"carbs":69.9,"fats":5.81,"kcal":324,"fibers":28.7},{"name":"Cannelle moulue","proteins":3.99,"carbs":80.6,"fats":1.24,"kcal":247,"fibers":53.1},{"name":"Clou de girofle moulu","proteins":5.97,"carbs":65.5,"fats":13.0,"kcal":274,"fibers":33.9},{"name":"Graine de coriandre","proteins":12.4,"carbs":55.0,"fats":17.8,"kcal":298,"fibers":41.9},{"name":"Graines de cumin","proteins":17.8,"carbs":44.2,"fats":22.3,"kcal":375,"fibers":10.5},{"name":"Graine d'aneth","proteins":16.0,"carbs":55.2,"fats":14.5,"kcal":305,"fibers":21.1},{"name":"Graine de fenugrec","proteins":23.0,"carbs":58.4,"fats":6.41,"kcal":323,"fibers":24.6},{"name":"Gingembre moulu","proteins":8.98,"carbs":71.6,"fats":4.24,"kcal":335,"fibers":14.1},{"name":"Macis moulu","proteins":6.71,"carbs":50.5,"fats":32.4,"kcal":475,"fibers":20.2},{"name":"Graine de moutarde","proteins":26.1,"carbs":28.1,"fats":36.2,"kcal":508,"fibers":12.2},{"name":"Noix de muscade moulue","proteins":5.84,"carbs":49.3,"fats":36.3,"kcal":525,"fibers":20.8},{"name":"Safran","proteins":11.4,"carbs":65.4,"fats":5.85,"kcal":310,"fibers":3.9},{"name":"Curcuma moulu","proteins":9.68,"carbs":67.1,"fats":3.25,"kcal":312,"fibers":22.7},{"name":"Paprika","proteins":14.1,"carbs":54.0,"fats":12.9,"kcal":282,"fibers":34.9},{"name":"Basilic séché","proteins":23.0,"carbs":47.8,"fats":4.07,"kcal":233,"fibers":37.7},{"name":"Piment de Cayenne","proteins":12.0,"carbs":56.6,"fats":17.3,"kcal":318,"fibers":27.2},{"name":"Ciboulette lyophilisée","proteins":21.2,"carbs":64.3,"fats":3.5,"kcal":311,"fibers":26.2},{"name":"Origan séché","proteins":9.0,"carbs":68.9,"fats":4.28,"kcal":265,"fibers":42.5},{"name":"Persil séché","proteins":26.6,"carbs":50.6,"fats":5.48,"kcal":292,"fibers":26.7},{"name":"Romarin séché","proteins":4.88,"carbs":64.1,"fats":15.2,"kcal":331,"fibers":42.6},{"name":"Thym séché","proteins":9.11,"carbs":63.9,"fats":7.43,"kcal":276,"fibers":37.0},{"name":"Sauce barbecue","proteins":0.82,"carbs":40.8,"fats":0.63,"kcal":172,"fibers":0.9},{"name":"Sauce au raifort","proteins":1.09,"carbs":10.0,"fats":50.9,"kcal":503,"fibers":1.0},{"name":"Sauce Worcerstershire","proteins":0.0,"carbs":19.2,"fats":0.0,"kcal":77,"fibers":0.0},{"name":"Ketchup","proteins":1.04,"carbs":27.4,"fats":0.1,"kcal":101,"fibers":0.3},{"name":"Ketchup réduit en sodium","proteins":1.04,"carbs":27.4,"fats":0.1,"kcal":101,"fibers":0.3},{"name":"Sauce wasabi","proteins":2.33,"carbs":46.1,"fats":10.9,"kcal":292,"fibers":6.1},{"name":"Poivre noir","proteins":10.4,"carbs":64.0,"fats":3.26,"kcal":351,"fibers":25.3},{"name":"Sauce soja (douce)","proteins":2.88,"carbs":39.5,"fats":0.5,"kcal":174,"fibers":0.0},{"name":"Sauce aigre douce","proteins":0.55,"carbs":20.1,"fats":0.2,"kcal":84,"fibers":0.97},{"name":"Vinaigre (balsamique)","proteins":0.69,"carbs":25.8,"fats":0.6,"kcal":125,"fibers":0.5},{"name":"Vinaigre (cidre)","proteins":0.0,"carbs":0.93,"fats":0.0,"kcal":4,"fibers":0.0},{"name":"Sauce tartare","proteins":0.99,"carbs":4.6,"fats":55.0,"kcal":517,"fibers":0.47},{"name":"Sauce curry","proteins":1.02,"carbs":10.6,"fats":3.16,"kcal":77,"fibers":1.28},{"name":"Sauce kebab","proteins":1.1,"carbs":9.15,"fats":27.6,"kcal":248,"fibers":0.1},{"name":"Eau, Evian","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, Contrex","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, Thonon","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, Montcalm","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, Badoit","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, Perrier","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, San pelligrino","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, Quézac","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, Hepar","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, Mont roucous","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, Vittel","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, Volvic","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Eau, Saint Georges","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Sauce soja","proteins":7.08,"carbs":3.64,"fats":0.1,"kcal":46,"fibers":0.86},{"name":"Vinaigre (vin rouge)","proteins":0.5,"carbs":0.0,"fats":0.0,"kcal":22,"fibers":0.0},{"name":"Sauce bourguignonne","proteins":1.25,"carbs":7.85,"fats":43.9,"kcal":432,"fibers":0.52},{"name":"Sauce hollandaise","proteins":1.19,"carbs":4.58,"fats":19.8,"kcal":201,"fibers":0.5},{"name":"Sauce chasseur","proteins":1.21,"carbs":4.66,"fats":1.61,"kcal":38,"fibers":0.43},{"name":"Sauce carbonara","proteins":5.17,"carbs":4.7,"fats":12.8,"kcal":154,"fibers":2.65},{"name":"Sauce armoricaine","proteins":2.1,"carbs":3.95,"fats":6.6,"kcal":82,"fibers":0.0},{"name":"Sauce bolognaise","proteins":4.22,"carbs":7.27,"fats":4.81,"kcal":89,"fibers":2.29},{"name":"Sauce madère","proteins":0.6,"carbs":3.6,"fats":2.2,"kcal":37,"fibers":0.5},{"name":"Sauce burger","proteins":1.06,"carbs":13.3,"fats":33.8,"kcal":361,"fibers":0.48},{"name":"Sauce pesto","proteins":3.94,"carbs":6.6,"fats":35.4,"kcal":370,"fibers":2.5},{"name":"Sauce moutarde","proteins":1.66,"carbs":3.3,"fats":22.8,"kcal":225,"fibers":2.0},{"name":"Sauce teriyaki","proteins":3.82,"carbs":16.0,"fats":1.06,"kcal":89,"fibers":0.1},{"name":"Sauce béarnaise","proteins":0.88,"carbs":4.52,"fats":47.7,"kcal":451,"fibers":0.48},{"name":"Sauce béchamel","proteins":2.56,"carbs":6.2,"fats":7.4,"kcal":102,"fibers":1.3},{"name":"Sauce basquaise","proteins":1.17,"carbs":7.41,"fats":2.71,"kcal":63,"fibers":2.09},{"name":"Sauce rouille","proteins":1.1,"carbs":1.0,"fats":41.4,"kcal":381,"fibers":0.0},{"name":"Sauce à l'oseille","proteins":1.3,"carbs":1.7,"fats":15.0,"kcal":147,"fibers":3.2},{"name":"Sauce au roquefort","proteins":2.85,"carbs":4.4,"fats":10.9,"kcal":127,"fibers":0.6},{"name":"Sauce aux champignons","proteins":3.2,"carbs":6.3,"fats":6.26,"kcal":94,"fibers":2.25},{"name":"Sauce au chocolat","proteins":3.8,"carbs":26.2,"fats":16.8,"kcal":227,"fibers":3.0},{"name":"Sauce au yaourt","proteins":3.64,"carbs":5.04,"fats":6.91,"kcal":95,"fibers":0.8},{"name":"Sauce vinaigrette (50-75% huile)","proteins":0.54,"carbs":4.56,"fats":52.4,"kcal":492,"fibers":0.34},{"name":"Sauce salade allégée","proteins":0.76,"carbs":7.26,"fats":14.3,"kcal":160,"fibers":0.5},{"name":"Sauce vinaigrette allégée (25-50% huile)","proteins":0.5,"carbs":2.39,"fats":26.4,"kcal":249,"fibers":0.5},{"name":"Sauce aïoli","proteins":1.13,"carbs":4.7,"fats":41.0,"kcal":392,"fibers":0.42},{"name":"Fromage blanc 3% MG","proteins":8.03,"carbs":3.46,"fats":3.26,"kcal":77,"fibers":0.0},{"name":"Whey 70% protéines","proteins":85.0,"carbs":1.3,"fats":2.2,"kcal":374,"fibers":0.0},{"name":"Leerdammer light","proteins":29.5,"carbs":0.0,"fats":16.0,"kcal":262,"fibers":0.0},{"name":"Eau minérale Saint Georges","proteins":0.0,"carbs":0.0,"fats":0.0,"kcal":0,"fibers":0.0},{"name":"Beurre d'amandes","proteins":21.0,"carbs":18.8,"fats":55.5,"kcal":614,"fibers":10.3},{"name":"Riz blanc Cuit","proteins":2.7,"carbs":28.2,"fats":0.3,"kcal":130,"fibers":0.4},{"name":"Weetabix","proteins":12.0,"carbs":69.0,"fats":2.0,"kcal":362,"fibers":10.0},{"name":"Crème de Riz","proteins":8.0,"carbs":72.3,"fats":1.3,"kcal":339,"fibers":2.1},{"name":"Isolat Whey","proteins":87.0,"carbs":1.8,"fats":0.8,"kcal":364,"fibers":1.1},{"name":"Poulet cuit","proteins":26.2,"carbs":0.0,"fats":1.76,"kcal":117,"fibers":0.0},{"name":"Carré Frais Nature 0%","proteins":17.5,"carbs":1.5,"fats":0.1,"kcal":78,"fibers":0.0},{"name":"Thon en boite","proteins":20.0,"carbs":0.0,"fats":0.8,"kcal":87,"fibers":0.0},{"name":"Maltodextrine","proteins":0.0,"carbs":95.0,"fats":0.0,"kcal":386,"fibers":0.0},{"name":"Wrap de Blé ( 58gr)","proteins":9.14,"carbs":53.62,"fats":5.17,"kcal":302,"fibers":1.55},{"name":"Blanc de poulet tranche ( 30gr)","proteins":21.0,"carbs":0.5,"fats":1.6,"kcal":100,"fibers":0.0},{"name":"Carré Frais Nature 0%","proteins":17.5,"carbs":1.5,"fats":0.1,"kcal":78,"fibers":0.0},{"name":"Mozzarela casa azzura proteine","proteins":20.0,"carbs":1.4,"fats":5.0,"kcal":131,"fibers":0.0},{"name":"Galette de riz (7gr la galette)","proteins":8.7,"carbs":77.0,"fats":3.2,"kcal":379,"fibers":3.6},{"name":"Yaourt HIPRO 0% (160gr)","proteins":9.4,"carbs":3.7,"fats":0.1,"kcal":54,"fibers":0.0},{"name":"Tranche de jambon","proteins":16.6,"carbs":3.83,"fats":8.6,"kcal":163,"fibers":0.0},{"name":"Foie de morue","proteins":4.9,"carbs":0.0,"fats":44.4,"kcal":419,"fibers":0.0},{"name":"pain burger (55gr)","proteins":4.0,"carbs":25.9,"fats":3.3,"kcal":152,"fibers":0.0}];
+
+// State
+let foodA = null, foodB = null;
+let qtyA = 150, qtyB = 150;
+let equivMode = 'proteins'; // 'proteins' | 'kcal'
+
+function setMode(mode) {
+  equivMode = mode;
+  const protBtn = document.getElementById('modeProtBtn');
+  const kcalBtn = document.getElementById('modeKcalBtn');
+  const hint = document.getElementById('modeHint');
+  protBtn.className = 'mode-btn' + (mode === 'proteins' ? ' active-prot' : '');
+  kcalBtn.className = 'mode-btn' + (mode === 'kcal' ? ' active-kcal' : '');
+  hint.innerHTML = mode === 'proteins'
+    ? '<span>Trouve la quantité de l\'aliment B pour avoir les mêmes <strong>protéines</strong> que l\'aliment A.</span>'
+    : '<span>Trouve la quantité de l\'aliment B pour avoir les mêmes <strong>calories</strong> que l\'aliment A.</span>';
+  if (foodA && foodB) renderResults();
+}
+
+// Search
+function setupSearch(inputId, dropId, which) {
+  const input = document.getElementById(inputId);
+  const drop = document.getElementById(dropId);
+
+  input.addEventListener('input', () => {
+    const q = input.value.toLowerCase().trim();
+    if (q.length < 2) { drop.classList.remove('open'); return; }
+    const matches = FOODS.filter(f => normalize(f.name).includes(normalize(q))).slice(0, 12);
+    if (!matches.length) { drop.classList.remove('open'); return; }
+    drop.innerHTML = matches.map((f,i) =>
+      `<div class="dropdown-item" data-idx="${FOODS.indexOf(f)}">
+        ${f.name}
+        <small>${f.kcal} kcal/100g | P:${f.proteins}g</small>
+      </div>`
+    ).join('');
+    drop.classList.add('open');
+    drop.querySelectorAll('.dropdown-item').forEach(el => {
+      el.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const food = FOODS[+el.dataset.idx];
+        selectFood(which, food, input, drop);
+      });
+    });
+  });
+
+  input.addEventListener('blur', () => setTimeout(() => drop.classList.remove('open'), 150));
+}
+
+function normalize(str) {
+  return str.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, '');
+}
+
+function selectFood(which, food, input, drop) {
+  drop.classList.remove('open');
+  input.value = '';
+  if (which === 'A') {
+    foodA = food;
+    renderPill('pillA', food, 'A');
+    document.getElementById('qtyRowA').style.display = 'flex';
+  } else {
+    foodB = food;
+    renderPill('pillB', food, 'B');
+    document.getElementById('qtyRowB').style.display = 'flex';
+  }
+  updateCompareBtn();
+}
+
+function renderPill(pillId, food, which) {
+  const pill = document.getElementById(pillId);
+  pill.innerHTML = `
+    <div class="selected-pill">
+      <div>
+        <div class="pill-name">${food.name}</div>
+        <div class="pill-kcal">${food.kcal} kcal/100g · P: ${food.proteins}g · G: ${food.carbs}g · L: ${food.fats}g</div>
+      </div>
+      <button class="clear-btn" onclick="clearFood('${which}')">✕</button>
+    </div>`;
+}
+
+function clearFood(which) {
+  if (which === 'A') {
+    foodA = null;
+    document.getElementById('pillA').innerHTML = '';
+    document.getElementById('qtyRowA').style.display = 'none';
+    document.getElementById('searchA').value = '';
+  } else {
+    foodB = null;
+    document.getElementById('pillB').innerHTML = '';
+    document.getElementById('qtyRowB').style.display = 'none';
+    document.getElementById('searchB').value = '';
+  }
+  document.getElementById('results').style.display = 'none';
+  updateCompareBtn();
+}
+
+function updateCompareBtn() {
+  document.getElementById('compareBtn').disabled = !(foodA && foodB);
+}
+
+// Range + input sync
+['A','B'].forEach(w => {
+  const range = document.getElementById('range'+w);
+  const qty = document.getElementById('qty'+w);
+  range.addEventListener('input', () => {
+    qty.value = range.value;
+    if (w === 'A') qtyA = +range.value; else qtyB = +range.value;
+    if (foodA && foodB) renderResults();
+  });
+  qty.addEventListener('input', () => {
+    const v = Math.max(1, Math.min(999, +qty.value || 100));
+    range.value = Math.min(v, 600);
+    if (w === 'A') qtyA = v; else qtyB = v;
+    if (foodA && foodB) renderResults();
+  });
+});
+
+document.getElementById('compareBtn').addEventListener('click', () => {
+  renderResults();
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+function macro(food, qty, key) {
+  return +(food[key] * qty / 100).toFixed(1);
+}
+
+function renderResults() {
+  const qA = qtyA, qB = qtyB;
+  const mA = {
+    proteins: macro(foodA, qA, 'proteins'),
+    carbs: macro(foodA, qA, 'carbs'),
+    fats: macro(foodA, qA, 'fats'),
+    kcal: macro(foodA, qA, 'kcal'),
+    fibers: macro(foodA, qA, 'fibers'),
+  };
+  const mB = {
+    proteins: macro(foodB, qB, 'proteins'),
+    carbs: macro(foodB, qB, 'carbs'),
+    fats: macro(foodB, qB, 'fats'),
+    kcal: macro(foodB, qB, 'kcal'),
+    fibers: macro(foodB, qB, 'fibers'),
+  };
+
+  // Equivalence quantity based on selected mode
+  let eqQty = null;
+  let eqLabel = '';
+  let eqRefVal = '';
+  let eqIcon = '';
+
+  if (equivMode === 'proteins') {
+    eqQty = foodB.proteins > 0 ? Math.round(mA.proteins / foodB.proteins * 100) : null;
+    eqLabel = `${mA.proteins}g de protéines`;
+    eqRefVal = `${mA.proteins}g de protéines`;
+    eqIcon = '💪';
+  } else {
+    eqQty = foodB.kcal > 0 ? Math.round(mA.kcal / foodB.kcal * 100) : null;
+    eqLabel = `${mA.kcal} kcal`;
+    eqRefVal = `${mA.kcal} kcal`;
+    eqIcon = '🔥';
+  }
+
+  // Also compute the other equivalence for secondary info
+  const eqProtB = foodB.proteins > 0 ? Math.round(mA.proteins / foodB.proteins * 100) : null;
+  const eqKcalB = foodB.kcal > 0 ? Math.round(mA.kcal / foodB.kcal * 100) : null;
+
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+
+  // secondary info line
+  const secondaryLine = equivMode === 'proteins'
+    ? (eqKcalB ? `<br><small style="color:var(--grey);font-size:13px">💡 Pour les mêmes calories (${mA.kcal} kcal) → <strong style="color:#4a9eff">${eqKcalB}g</strong> de ${foodB.name}</small>` : '')
+    : (eqProtB ? `<br><small style="color:var(--grey);font-size:13px">💡 Pour les mêmes protéines (${mA.proteins}g) → <strong style="color:var(--gold-light)">${eqProtB}g</strong> de ${foodB.name}</small>` : '');
+
+  results.innerHTML = `
+    <!-- EQUIV BANNER -->
+    <div class="equiv-banner anim anim-1">
+      <div class="equiv-icon">${eqIcon}</div>
+      <div class="equiv-text">
+        Pour égaler les <strong>${eqRefVal}</strong> de <strong>${qA}g de ${foodA.name}</strong>,
+        il faut <strong>${eqQty !== null ? eqQty + 'g' : 'N/A'} de ${foodB.name}</strong>.
+        ${secondaryLine}
+      </div>
+      <div class="equiv-tag" style="${equivMode === 'kcal' ? 'background:#4a9eff' : ''}">${equivMode === 'proteins' ? 'PROTÉINES' : 'CALORIES'}</div>
+    </div>
+
+    <!-- MACRO CARDS -->
+    <div class="macro-grid anim anim-2">
+      ${macroCard(foodA, qA, mA, 'OR', '#D4A017')}
+      ${macroCard(foodB, qB, mB, 'BLEU', '#4a9eff')}
+    </div>
+
+    <!-- BAR CHART -->
+    <div class="chart-section anim anim-3">
+      <div class="section-title"><span>COMPARAISON</span> VISUELLE</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#D4A017"></div> ${foodA.name} (${qA}g)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4a9eff"></div> ${foodB.name} (${qB}g)</div>
+      </div>
+      <div class="chart-bars">
+        ${barRow('Calories', mA.kcal, mB.kcal, 'kcal', equivMode === 'kcal')}
+        ${barRow('Protéines', mA.proteins, mB.proteins, 'g', equivMode === 'proteins')}
+        ${barRow('Glucides', mA.carbs, mB.carbs, 'g', false)}
+        ${barRow('Lipides', mA.fats, mB.fats, 'g', false)}
+        ${barRow('Fibres', mA.fibers, mB.fibers, 'g', false)}
+      </div>
+    </div>
+
+    <!-- ADVICE -->
+    <div class="advice-box anim anim-4">
+      ${buildAdvice(foodA, qA, mA, foodB, qB, mB, eqProtB, eqKcalB)}
+    </div>
+  `;
+
+  setTimeout(() => {
+    results.querySelectorAll('.bar-fill[data-pct]').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 50);
+}
+
+function macroCard(food, qty, m, colorLabel, accent) {
+  const statItems = [
+    { label: 'Calories', val: m.kcal + ' kcal', color: '#ff9a3c', pct: Math.min(m.kcal / 8, 100) },
+    { label: 'Protéines', val: m.proteins + ' g', color: accent, pct: Math.min(m.proteins * 2, 100) },
+    { label: 'Glucides', val: m.carbs + ' g', color: '#52c27a', pct: Math.min(m.carbs * 2, 100) },
+    { label: 'Lipides', val: m.fats + ' g', color: '#e05252', pct: Math.min(m.fats * 2, 100) },
+    { label: 'Fibres', val: m.fibers + ' g', color: '#8b7cf8', pct: Math.min(m.fibers * 5, 100) },
+  ];
+  return `
+    <div class="macro-card">
+      <div class="food-name">${food.name}</div>
+      <div class="food-qty">Portion : ${qty}g</div>
+      ${statItems.map(s => `
+        <div class="stat-row">
+          <span class="stat-label"><span class="dot" style="background:${s.color}"></span>${s.label}</span>
+          <span class="stat-value">${s.val}</span>
+        </div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar" style="background:${s.color}; width:${s.pct}%"></div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function barRow(label, valA, valB, unit, highlight = false) {
+  const max = Math.max(valA, valB, 0.1);
+  const pctA = (valA / max * 100).toFixed(1);
+  const pctB = (valB / max * 100).toFixed(1);
+  const hlStyle = highlight ? 'border-left: 3px solid var(--gold); padding-left: 6px;' : '';
+  const hlLabel = highlight ? `<span style="color:var(--gold);font-size:10px;letter-spacing:1px"> ★</span>` : '';
+  return `
+    <div class="bar-row" style="${hlStyle}">
+      <div class="bar-name">${label}${hlLabel}</div>
+      <div class="bar-track">
+        <div class="bar-fill a" data-pct="${pctA}" style="width:0%; flex:${pctA}">${valA}${unit}</div>
+        <div class="bar-fill b" data-pct="${pctB}" style="width:0%; flex:${pctB}">${valB}${unit}</div>
+      </div>
+    </div>`;
+}
+
+function buildAdvice(fA, qA, mA, fB, qB, mB, eqProtB, eqKcalB) {
+  const lines = [];
+  const protDiff = ((mB.proteins - mA.proteins) / Math.max(mA.proteins, 0.1) * 100).toFixed(0);
+  const kcalDiff = ((mB.kcal - mA.kcal) / Math.max(mA.kcal, 0.1) * 100).toFixed(0);
+
+  lines.push(`💡 <strong>Analyse Fonseca :</strong>`);
+
+  if (equivMode === 'proteins' && eqProtB) {
+    if (eqProtB < qA) {
+      lines.push(`✅ <strong>${fB.name}</strong> est plus dense en protéines — seulement <strong>${eqProtB}g</strong> suffisent pour égaler les ${mA.proteins}g de protéines de ${qA}g de ${fA.name}.`);
+    } else if (eqProtB > qA) {
+      lines.push(`📌 <strong>${fA.name}</strong> est plus protéiné — il faudrait <strong>${eqProtB}g</strong> de ${fB.name} pour obtenir le même apport en protéines.`);
+    } else {
+      lines.push(`🎯 Densité protéique identique — la même quantité apporte les mêmes protéines.`);
+    }
+    if (eqKcalB) {
+      const diff = eqKcalB - eqProtB;
+      if (Math.abs(diff) > 10) {
+        lines.push(diff > 0
+          ? `⚠️ Pour égaler les calories en revanche, il faudrait <strong>${eqKcalB}g</strong> — soit ${diff}g de plus. Les deux aliments ne s'échangent pas parfaitement sur les deux critères.`
+          : `✅ Pour égaler les calories, il faudrait seulement <strong>${eqKcalB}g</strong> — ${Math.abs(diff)}g de moins que pour les protéines.`
+        );
+      }
+    }
+  } else if (equivMode === 'kcal' && eqKcalB) {
+    if (eqKcalB < qA) {
+      lines.push(`✅ <strong>${fB.name}</strong> est plus calorique — seulement <strong>${eqKcalB}g</strong> pour atteindre les mêmes ${mA.kcal} kcal que ${qA}g de ${fA.name}.`);
+    } else if (eqKcalB > qA) {
+      lines.push(`📌 <strong>${fA.name}</strong> est plus calorique — il faudrait <strong>${eqKcalB}g</strong> de ${fB.name} pour les mêmes calories.`);
+    } else {
+      lines.push(`🎯 Même densité calorique — quantités équivalentes pour les mêmes calories.`);
+    }
+    if (eqProtB) {
+      const diff = eqProtB - eqKcalB;
+      if (Math.abs(diff) > 10) {
+        lines.push(diff > 0
+          ? `⚠️ Pour avoir les mêmes protéines, il faudrait <strong>${eqProtB}g</strong> — soit ${diff}g de plus que l'équivalence calorique.`
+          : `✅ Pour les mêmes protéines, seulement <strong>${eqProtB}g</strong> suffisent — ${Math.abs(diff)}g de moins.`
+        );
+      }
+    }
+  }
+
+  const fatDiff = mB.fats - mA.fats;
+  if (Math.abs(fatDiff) > 2) {
+    lines.push(fatDiff > 0
+      ? `⚠️ <strong>${fB.name}</strong> apporte ${(+fatDiff.toFixed(1))}g de lipides de plus — à garder en tête si tu gères ton déficit.`
+      : `✅ <strong>${fB.name}</strong> est plus maigre (${(+Math.abs(fatDiff).toFixed(1))}g de lipides en moins) — bon choix si tu cherches à contrôler les graisses.`
+    );
+  }
+
+  const carbDiff = mB.carbs - mA.carbs;
+  if (Math.abs(carbDiff) > 3) {
+    lines.push(carbDiff > 0
+      ? `📌 <strong>${fB.name}</strong> contient ${(+carbDiff.toFixed(1))}g de glucides supplémentaires.`
+      : `✅ <strong>${fB.name}</strong> est plus pauvre en glucides (${(+Math.abs(carbDiff).toFixed(1))}g de moins).`
+    );
+  }
+
+  if (mA.kcal > 0 && Math.abs(+kcalDiff) > 10) {
+    lines.push(+kcalDiff > 0
+      ? `🔥 Cette portion de ${fB.name} est plus calorique (+${kcalDiff}%).`
+      : `🔥 Cette portion de ${fB.name} est moins calorique (${kcalDiff}%).`
+    );
+  }
+
+  return lines.join('<br>');
+}
+
+// Init
+setupSearch('searchA', 'dropA', 'A');
+setupSearch('searchB', 'dropB', 'B');
+</script>
+</body>
+</html>
